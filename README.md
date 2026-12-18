@@ -13,13 +13,15 @@ cd ~/dotfiles
 exec /bin/zsh -l
 ```
 
+ChatGPT is the first desktop app in the Brewfile. If you want it before cloning this repo, run `brew install --cask chatgpt` after installing Homebrew. Open ChatGPT and sign in on each Mac.
+
 The installer adds missing Brewfile entries, clones [Oh My Zsh](https://ohmyz.sh/) if absent, links `~/.zshrc` to `~/dotfiles/.zshrc` and enables hold-to-repeat. Relaunch open apps to pick up the keyboard change. To restore the macOS keyboard default, run `defaults delete -g ApplePressAndHoldEnabled`.
 
 **Existing Mac** — Review any existing `~/.zshrc` before switching. The installer stops at the linking step if it finds a different file. Save it with `mv ~/.zshrc ~/.zshrc.backup-$(date +%Y%m%d-%H%M%S)`, rerun the installer, and copy any machine-specific settings you still need into `~/.zshrc.local`. Keep that file outside the repo. To roll back, unlink the symlink and move your backup back into place.
 
 ## What’s shared
 
-- **Brewfile** installs GitHub CLI, stable Chrome and VS Code (including `code`), plus the shell tools below. Existing Chrome and VS Code installations in /Applications are left in place. If VS Code was installed manually, use its Command Palette to install the `code` command in PATH.
+- **Brewfile** installs GitHub CLI, ChatGPT, stable Chrome and VS Code (including `code`), plus the shell tools below. Existing ChatGPT, Chrome and VS Code installations in `/Applications` are left in place. If VS Code was installed manually, use its Command Palette to install the `code` command in PATH.
 - **.zshrc** loads Homebrew and zsh-completions before Oh My Zsh initializes completion. The `robbyrussell` theme uses the standard Git prompt without the Git alias plugin. The shell disables the terminal bell and adds `~/.local/bin` when present.
 - **Interactive tools** include fzf history search (Ctrl-R), zoxide (`z`), autosuggestions (Right Arrow) and syntax highlighting.
 

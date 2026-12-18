@@ -24,6 +24,9 @@ fi
 
 # Respect existing app installations, including manually installed copies.
 export HOMEBREW_BUNDLE_CASK_SKIP="${HOMEBREW_BUNDLE_CASK_SKIP:-}"
+if [[ -x "/Applications/ChatGPT.app/Contents/MacOS/ChatGPT" ]]; then
+  HOMEBREW_BUNDLE_CASK_SKIP+=" chatgpt"
+fi
 if [[ -x "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" ]]; then
   HOMEBREW_BUNDLE_CASK_SKIP+=" google-chrome"
 fi
