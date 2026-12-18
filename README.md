@@ -7,14 +7,13 @@ Shared shell and desktop setup for a MacBook Pro and Mac Studio. Each Mac has it
 Use macOS `/bin/zsh`. Install Apple's Command Line Tools with `xcode-select --install` if needed, then install [Homebrew](https://brew.sh/) and follow its PATH instructions. On a fresh Mac, start with HTTPS so you can set up SSH later.
 
 ```zsh
-mkdir -p ~/Developer
-git clone https://github.com/cameronehrlich/dotfiles.git ~/Developer/dotfiles
-cd ~/Developer/dotfiles
+git clone https://github.com/cameronehrlich/dotfiles.git ~/dotfiles
+cd ~/dotfiles
 ./setup.zsh --install
 exec /bin/zsh -l
 ```
 
-The installer adds missing Brewfile entries, clones [Oh My Zsh](https://ohmyz.sh/) if absent, links `~/.zshrc` to this checkout and enables hold-to-repeat. Relaunch open apps to pick up the keyboard change. To restore the macOS keyboard default, run `defaults delete -g ApplePressAndHoldEnabled`.
+The installer adds missing Brewfile entries, clones [Oh My Zsh](https://ohmyz.sh/) if absent, links `~/.zshrc` to `~/dotfiles/.zshrc` and enables hold-to-repeat. Relaunch open apps to pick up the keyboard change. To restore the macOS keyboard default, run `defaults delete -g ApplePressAndHoldEnabled`.
 
 **Existing Mac** — Review any existing `~/.zshrc` before switching. The installer stops at the linking step if it finds a different file. Save it with `mv ~/.zshrc ~/.zshrc.backup-$(date +%Y%m%d-%H%M%S)`, rerun the installer, and copy any machine-specific settings you still need into `~/.zshrc.local`. Keep that file outside the repo. To roll back, unlink the symlink and move your backup back into place.
 
@@ -51,7 +50,7 @@ Run `./setup.zsh --tailscale` for the [standalone Tailscale app](https://tailsca
 Add shared packages to `Brewfile` and shell changes to `.zshrc`. Run `./setup.zsh --install`, test a new shell, review the diff and commit the changes. On the other Mac, review incoming changes before loading them, then run
 
 ```zsh
-cd ~/Developer/dotfiles
+cd ~/dotfiles
 git pull --ff-only
 ./setup.zsh --install
 exec /bin/zsh -l
