@@ -22,6 +22,15 @@ if [[ "$mode" == --tailscale ]]; then
   exit 0
 fi
 
+# Respect existing app installations, including manually installed copies.
+export HOMEBREW_BUNDLE_CASK_SKIP="${HOMEBREW_BUNDLE_CASK_SKIP:-}"
+if [[ -x "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" ]]; then
+  HOMEBREW_BUNDLE_CASK_SKIP+=" google-chrome"
+fi
+if [[ -x "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" ]]; then
+  HOMEBREW_BUNDLE_CASK_SKIP+=" visual-studio-code"
+fi
+
 rc="$HOME/.zshrc"
 if [[ "$mode" == --install ]]; then
   brew bundle install --no-upgrade --file=Brewfile

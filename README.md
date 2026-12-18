@@ -19,9 +19,11 @@ The installer adds missing Brewfile entries, clones [Oh My Zsh](https://ohmyz.sh
 
 ## What’s shared
 
-- **Brewfile** installs GitHub CLI, stable Chrome and VS Code (including `code`), plus the shell tools below.
-- **.zshrc** loads Homebrew and zsh-completions before Oh My Zsh initializes completion. The `robbyrussell` theme uses the standard Git prompt without the Git alias plugin.
+- **Brewfile** installs GitHub CLI, stable Chrome and VS Code (including `code`), plus the shell tools below. Existing Chrome and VS Code installations in /Applications are left in place. If VS Code was installed manually, use its Command Palette to install the `code` command in PATH.
+- **.zshrc** loads Homebrew and zsh-completions before Oh My Zsh initializes completion. The `robbyrussell` theme uses the standard Git prompt without the Git alias plugin. The shell disables the terminal bell and adds `~/.local/bin` when present.
 - **Interactive tools** include fzf history search (Ctrl-R), zoxide (`z`), autosuggestions (Right Arrow) and syntax highlighting.
+
+Keep server jobs, project helpers and machine-specific toolchains out of the shared shell. Use `~/.zshrc.local` for local overrides. Store credentials outside Git and avoid unlocking Keychain from shell startup scripts.
 
 Run `./setup.zsh --check` to verify the shared setup. Authentication and tailnet membership are separate per-device steps.
 
