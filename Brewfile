@@ -1,0 +1,5 @@
+brew "gh"
+brew "fzf"
+brew "zoxide"
+brew "zsh-autosuggestions"
+brew "zsh-syntax-highlighting"

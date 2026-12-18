@@ -1,94 +1,39 @@
-# Install Chrome
-https://www.google.com/chrome/downloads/
+# MacBook Pro and Mac Studio setup
 
-# Install Visual Studio Code
-https://code.visualstudio.com/download
+Keep shared command-line tools and aliases here. Each Mac keeps its own credentials, Git identity, project paths and app preferences. Run the commands below from the root of this checkout.
 
-Install GitHub Copilot
+## First use on each Mac
 
-Install "Shell Command install 'code' command in PATH"
+1. Install the [Apple command line tools](https://developer.apple.com/xcode/resources/) with `xcode-select --install` if needed. Use the Zsh that ships with macOS.
+2. Install [Homebrew](https://brew.sh/) and follow its shell setup instructions.
+3. Run `brew bundle install --file=Brewfile`. Check the result with `brew bundle check --file=Brewfile`.
+4. Run `gh auth status`. If signed out, run `gh auth login --hostname github.com --git-protocol https --web` and choose the GitHub CLI credential helper. Verify with `gh api user --jq .login`.
+5. Install [Oh My Zsh](https://ohmyz.sh/#install) if needed. Keep your theme and plugin choices in ~/.zshrc.
 
-# Install Homebrew
-`/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`
+On a second Mac you can install `gh` first with `brew install gh`, sign in, then run `gh repo clone cameronehrlich/setup` and `cd setup`. Changes on one Mac reach the other after you commit, push and pull them.
 
-# Install ZSH
-`brew install zsh`
+## Enable the shared settings
 
-# Install Oh-My-ZSH
-`sh -c "$(curl -fsSL https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/master/tools/install.sh)"`
+Choose a permanent location for this checkout first. Back up ~/.zshrc before editing. Replace any existing lines that load autosuggestions, fzf, zoxide and syntax highlighting with one source line at the end of ~/.zshrc, after Oh My Zsh. Print that line with
 
-`brew install zsh-completions`
-
-# Install GitHub CLI
-`brew install gh`
-
-`gh auth login`
-
-`gh ssh-key add`
-
-# Install RVM
-`brew install gpg`
-
-`gpg --keyserver hkp://pool.sks-keyservers.net --recv-keys 409B6B1796C275462A1703113804BB82D39DC0E3 7D2BAF1CF37B13E2069D6956105BD0E739499BDB`
-
-`curl -sSL https://rvm.io/mpapis.asc | gpg --import - `
-
-`\curl -sSL https://get.rvm.io | bash --ruby`
-
-# Install Bundler
-`gem install bundler`
-
-# Add these aliases to your ~/.zshrc
-`alias be="bundle exec "`
-
-# Install Pods
-`gem install cocoapods`
-
-`bundle exec pod install`
-
-# Download and install Zoom
-https://zoom.us/support/download
-
-# Download and install Slack
-https://apps.apple.com/app/slack/id803453959
-
-# Download Twingate VPN for staging access
-https://apps.apple.com/us/app/twingate/id1501592214
-
-# Setup Twingate
-https://github.com/StartEngine/Twingate_GroupPolicyEditor
-
-# Setup git aliases in ~/.gitconfig
+```zsh
+printf 'source "%s/shell.zsh"\n' "$PWD"
 ```
-[user]
-    name = Cameron Ehrlich
-    email = cameronehrlich@gmail.com
-[alias]
-    co = checkout
-    br = branch
-    ci = commit
-    st = status
-    unstage = reset HEAD --
-[credential]
-    helper = osxkeychain
-[push]
-    default = matching
-[filter "lfs"]
-    clean = git-lfs clean %f
-    smudge = git-lfs smudge %f
-    required = true
-[core]
-    excludesfile = ~/.gitignore_global
-[pull]
-    rebase = false
+
+Open a new terminal. Try Ctrl-R for history search, `z` for directory jumping and `be` for `bundle exec`.
+
+Preview the Git aliases with `git config --file ./gitconfig --list`. To enable them once per Mac, run
+
+```sh
+git config --global --get-all include.path | grep -Fxq "$PWD/gitconfig" ||
+  git config --global --add include.path "$PWD/gitconfig"
+git config --get alias.st
 ```
-    
-# Select Xcode version
-`sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`
 
-# Setup mergetool
-`git config --global diff.tool p4merge`
+Set your Git name and email separately on each Mac or per repository. The shared file leaves push behavior, credentials and merge preferences alone. To disconnect, remove the source line and run `git config --global --fixed-value --unset-all include.path "$PWD/gitconfig"` before moving this directory.
 
-# Enable hold to repeat keys
-`defaults write -g ApplePressAndHoldEnabled -bool false` (restart required)
+## Project-specific tools
 
+- For iOS builds, install Xcode on the build machine and check the active developer directory with `xcode-select -p`.
+- Follow each project's Ruby version and Gemfile. For projects using CocoaPods through Bundler, run `bundle install` followed by `bundle exec pod install`.
+- Install editors, VPN clients, Git LFS and merge tools only where needed. Keep tokens, SSH keys, signing certificates and local secrets out of this repository.
