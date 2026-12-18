@@ -22,6 +22,7 @@ The installer adds missing Brewfile entries, clones [Oh My Zsh](https://ohmyz.sh
 ## What’s shared
 
 - **Brewfile** installs GitHub CLI, ChatGPT, stable Chrome, VS Code (including `code`), [Wispr Flow](https://formulae.brew.sh/cask/wispr-flow) and the shell tools below. Existing copies in `/Applications` are left in place. Open Wispr Flow on each Mac to sign in and review its permission requests. If VS Code was installed manually, use its Command Palette to install the `code` command in PATH.
+- **[Google Cloud CLI](https://formulae.brew.sh/cask/gcloud-cli) and [Firebase CLI](https://formulae.brew.sh/formula/firebase-cli)** use Homebrew’s existing shell path. Homebrew manages Python and Node.js for these tools. Setup checks that `gcloud` and `firebase` are available in a login shell. Verify with `gcloud --version` and `firebase --version`. Sign-in and project selection are separate from setup.
 - **[Mercury CLI](https://github.com/MercuryTechnologies/mercury-cli)** installs to `~/.local/bin/mercury`. For a fresh install, `./mercury-setup.zsh --install` verifies the SHA-256 checksum of Mercury’s v0.13.2 release for the Mac’s architecture. Existing installations at that path are checked and left in place. Use `with-api-key mercury-personal mercury accounts list` or `with-api-key mercury-business mercury accounts list` in a private terminal to select the account explicitly.
 - **.zshrc** loads Homebrew and zsh-completions before Oh My Zsh initializes completion. The `robbyrussell` theme uses the standard Git prompt without the Git alias plugin. The shell disables the terminal bell and adds `~/.local/bin` when present.
 - **Interactive tools** include fzf history search (Ctrl-R), zoxide (`z`), autosuggestions (Right Arrow) and syntax highlighting.
@@ -80,5 +81,9 @@ git pull --ff-only
 ./setup.zsh --install
 exec /bin/zsh -l
 ```
+
+### Cloud CLI verification
+
+On the Apple Silicon Mac, an isolated Zsh login shell using the shared Homebrew initialization found Google Cloud SDK 596.0.0 and Firebase CLI 16.0.0. Homebrew selects versions at installation time. The bundle check passed with the existing ChatGPT app skipped as in `setup.zsh`. The full setup script was left unrun to avoid Keychain and preference changes. On another Mac, repeat the two version checks after installation.
 
 The installer skips upgrades of installed packages. Use Homebrew and app updates for new versions. Keep Xcode current through the App Store on build machines. The script leaves the selected developer directory alone. Install language runtimes and dependencies per project.

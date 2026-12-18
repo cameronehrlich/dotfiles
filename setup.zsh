@@ -69,10 +69,11 @@ brew bundle check --no-upgrade --file=Brewfile
 
 /bin/zsh -lic '
   (( $+functions[omz] && $+commands[gh] && $+commands[code] &&
+     $+commands[gcloud] && $+commands[firebase] &&
      $+functions[_zsh_autosuggest_start] && $+functions[fzf-history-widget] &&
      $+functions[z] && $+functions[_zsh_highlight] )) &&
   [[ ${commands[mercury]-} -ef "$HOME/.local/bin/mercury" ]] &&
   [[ -n ${_comps[brew]-} && -n ${_comps[gh]-} &&
      -n ${fpath[(r)$HOMEBREW_PREFIX/opt/zsh-completions/share/zsh-completions]} ]]
-' || { print -u2 'Check the login shell, plugins, completions, code and mercury commands.'; exit 1; }
-print 'Brewfile, Wispr Flow, Zsh, completions and hold-to-repeat verified.'
+' || { print -u2 'Check the login shell, plugins, completions, code, gcloud, firebase and mercury commands.'; exit 1; }
+print 'Brewfile, gcloud, firebase, Wispr Flow, Zsh, completions and hold-to-repeat verified.'
