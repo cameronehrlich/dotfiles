@@ -1,0 +1,57 @@
+#!/bin/zsh -f
+# Run from anywhere. Default to a check, with separate opt-ins for changes.
+set -eu
+cd "${0:A:h}"
+mode=${1:---check}
+case "$mode" in
+  --check|--install|--tailscale) ;;
+  *) print -u2 'Usage: ./setup.zsh [--check|--install|--tailscale]'; exit 2 ;;
+esac
+
+if ! (( $+commands[brew] )); then
+  print -u2 'Install Homebrew from https://brew.sh/ and follow its PATH instructions first.'
+  exit 1
+fi
+
+if [[ "$mode" == --tailscale ]]; then
+  if [[ ! -d /Applications/Tailscale.app ]]; then
+    brew install --cask tailscale-app
+  fi
+  open -a Tailscale
+  print 'Approve the macOS prompts and sign in to your existing tailnet from the menu bar.'
+  exit 0
+fi
+
+rc="$HOME/.zshrc"
+if [[ "$mode" == --install ]]; then
+  brew bundle install --no-upgrade --file=Brewfile
+  if [[ ! -e "$HOME/.oh-my-zsh" ]]; then
+    git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git "$HOME/.oh-my-zsh"
+  fi
+  if [[ ! -r "$HOME/.oh-my-zsh/oh-my-zsh.sh" ]]; then
+    print -u2 'Check the existing ~/.oh-my-zsh directory before continuing.'
+    exit 1
+  fi
+  if [[ ! "$rc" -ef "$PWD/.zshrc" ]]; then
+    if [[ -e "$rc" || -L "$rc" ]]; then
+      print -u2 'Existing ~/.zshrc left intact. Review it and move it aside as described in README.md.'
+      exit 1
+    fi
+    ln -s "$PWD/.zshrc" "$rc"
+  fi
+  defaults write -g ApplePressAndHoldEnabled -bool false
+fi
+
+brew bundle check --no-upgrade --file=Brewfile
+[[ "$rc" -ef "$PWD/.zshrc" ]] || { print -u2 'This checkout is not linked to ~/.zshrc.'; exit 1; }
+[[ "$(defaults read -g ApplePressAndHoldEnabled 2>/dev/null)" == 0 ]] ||
+  { print -u2 'Hold-to-repeat is not enabled.'; exit 1; }
+
+/bin/zsh -lic '
+  (( $+functions[omz] && $+commands[gh] && $+commands[code] &&
+     $+functions[_zsh_autosuggest_start] && $+functions[fzf-history-widget] &&
+     $+functions[z] && $+functions[_zsh_highlight] )) &&
+  [[ -n ${_comps[brew]-} && -n ${_comps[gh]-} &&
+     -n ${fpath[(r)$HOMEBREW_PREFIX/opt/zsh-completions/share/zsh-completions]} ]]
+' || { print -u2 'Check the login shell, plugins, completions and code command.'; exit 1; }
+print 'Brewfile, Zsh, completions and hold-to-repeat verified.'

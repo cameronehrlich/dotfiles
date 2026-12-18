@@ -1,39 +1,60 @@
-# MacBook Pro and Mac Studio setup
+# macOS dotfiles
 
-Keep shared command-line tools and aliases here. Each Mac keeps its own credentials, Git identity, project paths and app preferences. Run the commands below from the root of this checkout.
+Shared shell and desktop setup for a MacBook Pro and Mac Studio. Each Mac has its own SSH key, Git identity and Tailscale login.
 
-## First use on each Mac
+## Set up a Mac
 
-1. Install the [Apple command line tools](https://developer.apple.com/xcode/resources/) with `xcode-select --install` if needed. Use the Zsh that ships with macOS.
-2. Install [Homebrew](https://brew.sh/) and follow its shell setup instructions.
-3. Run `brew bundle install --file=Brewfile`. Check the result with `brew bundle check --file=Brewfile`.
-4. Run `gh auth status`. If signed out, run `gh auth login --hostname github.com --git-protocol https --web` and choose the GitHub CLI credential helper. Verify with `gh api user --jq .login`.
-5. Install [Oh My Zsh](https://ohmyz.sh/#install) if needed. Keep your theme and plugin choices in ~/.zshrc.
-
-On a second Mac you can install `gh` first with `brew install gh`, sign in, then run `gh repo clone cameronehrlich/setup` and `cd setup`. Changes on one Mac reach the other after you commit, push and pull them.
-
-## Enable the shared settings
-
-Choose a permanent location for this checkout first. Back up ~/.zshrc before editing. Replace any existing lines that load autosuggestions, fzf, zoxide and syntax highlighting with one source line at the end of ~/.zshrc, after Oh My Zsh. Print that line with
+Use macOS `/bin/zsh`. Install Apple's Command Line Tools with `xcode-select --install` if needed, then install [Homebrew](https://brew.sh/) and follow its PATH instructions. On a fresh Mac, start with HTTPS so you can set up SSH later.
 
 ```zsh
-printf 'source "%s/shell.zsh"\n' "$PWD"
+mkdir -p ~/Developer
+git clone https://github.com/cameronehrlich/dotfiles.git ~/Developer/dotfiles
+cd ~/Developer/dotfiles
+./setup.zsh --install
+exec /bin/zsh -l
 ```
 
-Open a new terminal. Try Ctrl-R for history search, `z` for directory jumping and `be` for `bundle exec`.
+The installer adds missing Brewfile entries, clones [Oh My Zsh](https://ohmyz.sh/) if absent, links `~/.zshrc` to this checkout and enables hold-to-repeat. Relaunch open apps to pick up the keyboard change. To restore the macOS keyboard default, run `defaults delete -g ApplePressAndHoldEnabled`.
 
-Preview the Git aliases with `git config --file ./gitconfig --list`. To enable them once per Mac, run
+**Existing Mac** — Review any existing `~/.zshrc` before switching. The installer stops at the linking step if it finds a different file. Save it with `mv ~/.zshrc ~/.zshrc.backup-$(date +%Y%m%d-%H%M%S)`, rerun the installer, and copy any machine-specific settings you still need into `~/.zshrc.local`. Keep that file outside the repo. To roll back, unlink the symlink and move your backup back into place.
 
-```sh
-git config --global --get-all include.path | grep -Fxq "$PWD/gitconfig" ||
-  git config --global --add include.path "$PWD/gitconfig"
-git config --get alias.st
+## What’s shared
+
+- **Brewfile** installs GitHub CLI, stable Chrome and VS Code (including `code`), plus the shell tools below.
+- **.zshrc** loads Homebrew and zsh-completions before Oh My Zsh initializes completion. The `robbyrussell` theme uses the standard Git prompt without the Git alias plugin.
+- **Interactive tools** include fzf history search (Ctrl-R), zoxide (`z`), autosuggestions (Right Arrow) and syntax highlighting.
+
+Run `./setup.zsh --check` to verify the shared setup. Authentication and tailnet membership are separate per-device steps.
+
+## GitHub and SSH
+
+Run `gh auth status` first. If needed, run `gh auth login --hostname github.com --git-protocol https --web`. Confirm your account with `gh api user --jq .login`. Configure your commit name and email locally, outside this public repo.
+
+Create a separate authentication key for each device. If `~/.ssh/id_ed25519` already exists, inspect its public fingerprint first and **do not overwrite it**. Choose a descriptive device name when uploading.
+
+```zsh
+ssh-keygen -t ed25519 -a 64 -C "$(scutil --get ComputerName) GitHub"
+ssh-add --apple-use-keychain ~/.ssh/id_ed25519
+gh auth refresh -h github.com -s admin:public_key
+gh ssh-key add ~/.ssh/id_ed25519.pub --title "$(scutil --get ComputerName)"
+ssh -T git@github.com
 ```
 
-Set your Git name and email separately on each Mac or per repository. The shared file leaves push behavior, credentials and merge preferences alone. To disconnect, remove the source line and run `git config --global --fixed-value --unset-all include.path "$PWD/gitconfig"` before moving this directory.
+For a passphrase-free key, use `ssh-add ~/.ssh/id_ed25519` instead of the Keychain command. Only upload the public `.pub` file. Compare the first host prompt with [GitHub’s SSH fingerprints](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints). GitHub's successful greeting exits with status 1 because it offers no shell. After verifying the username, switch this checkout with `git remote set-url origin git@github.com:cameronehrlich/dotfiles.git`.
 
-## Project-specific tools
+## Join the tailnet
 
-- For iOS builds, install Xcode on the build machine and check the active developer directory with `xcode-select -p`.
-- Follow each project's Ruby version and Gemfile. For projects using CocoaPods through Bundler, run `bundle install` followed by `bundle exec pod install`.
-- Install editors, VPN clients, Git LFS and merge tools only where needed. Keep tokens, SSH keys, signing certificates and local secrets out of this repository.
+Run `./setup.zsh --tailscale` for the [standalone Tailscale app](https://tailscale.com/docs/concepts/macos-variants). If Tailscale is already installed the script opens it. Approve the macOS network extension and VPN prompts, then use the menu bar to log in to the existing tailnet. Verify the Mac appears as connected. Keep auth keys and peer details out of this repo.
+
+## Keep both Macs current
+
+Add shared packages to `Brewfile` and shell changes to `.zshrc`. Run `./setup.zsh --install`, test a new shell, review the diff and commit the changes. On the other Mac, review incoming changes before loading them, then run
+
+```zsh
+cd ~/Developer/dotfiles
+git pull --ff-only
+./setup.zsh --install
+exec /bin/zsh -l
+```
+
+The installer skips upgrades of installed packages. Use Homebrew and app updates for new versions. Keep Xcode current through the App Store on build machines. The script leaves the selected developer directory alone. Install language runtimes and dependencies per project.
