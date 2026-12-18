@@ -33,11 +33,11 @@ Run `./setup.zsh --check` to verify the shared setup. Authentication and tailnet
 
 Enable Passwords & Keychain sync in iCloud for the same Apple Account on each Mac. The setup script installs [icloud-keychain v2.0.0](https://github.com/piotrrojek/icloud-keychain/releases/tag/v2.0.0) in `~/.local/lib` and links it into `~/.local/bin`. It checks the pinned package digest, signing identity and Gatekeeper assessment. To install just this component, run `./keychain-setup.zsh --install`.
 
-Use `with-api-key SERVICE COMMAND [ARGS...]` to load a key for one trusted command. For example, `with-api-key openai python3 my_script.py` gives the script access to `OPENAI_API_KEY`. The four service names are `openai`, `cloudflare`, `mercury-business` and `mercury-personal`. All use account `api` inside this utility’s synced Keychain group. Developer tools that need the keys are installed separately.
+Use `with-api-key SERVICE COMMAND [ARGS...]` to load a key for one trusted command. For example, `with-api-key mercury-business mercury status` passes a business credential to the Mercury CLI. The supported service names are `openai`, `cloudflare`, `mercury-business` and `mercury-personal`. All use account `api` inside this utility’s synced Keychain group. Installation does not create credentials. Only use `openai` after explicitly provisioning a current key. Keep the Cloudflare account selected for each project separate from the shared `cloudflare` entry. Developer tools that need the keys are installed separately.
 
 The helper can retrieve entries without a prompt in a signed-in session. Other processes running as your user may invoke it too. Avoid running untrusted code in that session. Sync takes time and the Keychain may be unavailable after a restart or while locked. Never put a key in command arguments, dotfiles or shell history.
 
-To check a synced item without printing its value, run `icloud-keychain get --sync openai api >/dev/null && echo Available`. To rotate one, use a hidden prompt in an interactive Zsh shell with tracing off. The example updates the OpenAI entry across devices.
+To check a synced item without printing its value, run `icloud-keychain get --sync mercury-business api >/dev/null && echo Available`. To rotate one, use a hidden prompt in an interactive Zsh shell with tracing off. The example creates or replaces the optional OpenAI entry across devices. Verify provider access on both Macs before retiring the old value.
 
 ```zsh
 (
