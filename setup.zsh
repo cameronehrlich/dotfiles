@@ -33,8 +33,13 @@ fi
 if [[ -x "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" ]]; then
   HOMEBREW_BUNDLE_CASK_SKIP+=" visual-studio-code"
 fi
+wispr="/Applications/Wispr Flow.app/Contents/MacOS/Wispr Flow"
+if [[ -x "$wispr" ]]; then
+  HOMEBREW_BUNDLE_CASK_SKIP+=" wispr-flow"
+fi
 
 ./keychain-setup.zsh "$mode"
+./mercury-setup.zsh "$mode"
 
 rc="$HOME/.zshrc"
 if [[ "$mode" == --install ]]; then
@@ -57,6 +62,7 @@ if [[ "$mode" == --install ]]; then
 fi
 
 brew bundle check --no-upgrade --file=Brewfile
+[[ -x "$wispr" ]] || { print -u2 'Check Wispr Flow in /Applications.'; exit 1; }
 [[ "$rc" -ef "$PWD/.zshrc" ]] || { print -u2 'This checkout is not linked to ~/.zshrc.'; exit 1; }
 [[ "$(defaults read -g ApplePressAndHoldEnabled 2>/dev/null)" == 0 ]] ||
   { print -u2 'Hold-to-repeat is not enabled.'; exit 1; }
@@ -65,7 +71,8 @@ brew bundle check --no-upgrade --file=Brewfile
   (( $+functions[omz] && $+commands[gh] && $+commands[code] &&
      $+functions[_zsh_autosuggest_start] && $+functions[fzf-history-widget] &&
      $+functions[z] && $+functions[_zsh_highlight] )) &&
+  [[ ${commands[mercury]-} -ef "$HOME/.local/bin/mercury" ]] &&
   [[ -n ${_comps[brew]-} && -n ${_comps[gh]-} &&
      -n ${fpath[(r)$HOMEBREW_PREFIX/opt/zsh-completions/share/zsh-completions]} ]]
-' || { print -u2 'Check the login shell, plugins, completions and code command.'; exit 1; }
-print 'Brewfile, Zsh, completions and hold-to-repeat verified.'
+' || { print -u2 'Check the login shell, plugins, completions, code and mercury commands.'; exit 1; }
+print 'Brewfile, Wispr Flow, Zsh, completions and hold-to-repeat verified.'

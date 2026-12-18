@@ -21,7 +21,8 @@ The installer adds missing Brewfile entries, clones [Oh My Zsh](https://ohmyz.sh
 
 ## What’s shared
 
-- **Brewfile** installs GitHub CLI, ChatGPT, stable Chrome and VS Code (including `code`), plus the shell tools below. Existing ChatGPT, Chrome and VS Code installations in `/Applications` are left in place. If VS Code was installed manually, use its Command Palette to install the `code` command in PATH.
+- **Brewfile** installs GitHub CLI, ChatGPT, stable Chrome, VS Code (including `code`), [Wispr Flow](https://formulae.brew.sh/cask/wispr-flow) and the shell tools below. Existing copies in `/Applications` are left in place. Open Wispr Flow on each Mac to sign in and review its permission requests. If VS Code was installed manually, use its Command Palette to install the `code` command in PATH.
+- **[Mercury CLI](https://github.com/MercuryTechnologies/mercury-cli)** installs to `~/.local/bin/mercury`. For a fresh install, `./mercury-setup.zsh --install` verifies the SHA-256 checksum of Mercury’s v0.13.2 release for the Mac’s architecture. Existing installations at that path are checked and left in place. Use `with-api-key mercury-personal mercury accounts list` or `with-api-key mercury-business mercury accounts list` in a private terminal to select the account explicitly.
 - **.zshrc** loads Homebrew and zsh-completions before Oh My Zsh initializes completion. The `robbyrussell` theme uses the standard Git prompt without the Git alias plugin. The shell disables the terminal bell and adds `~/.local/bin` when present.
 - **Interactive tools** include fzf history search (Ctrl-R), zoxide (`z`), autosuggestions (Right Arrow) and syntax highlighting.
 
@@ -33,7 +34,7 @@ Run `./setup.zsh --check` to verify the shared setup. Authentication and tailnet
 
 Enable Passwords & Keychain sync in iCloud for the same Apple Account on each Mac. The setup script installs [icloud-keychain v2.0.0](https://github.com/piotrrojek/icloud-keychain/releases/tag/v2.0.0) in `~/.local/lib` and links it into `~/.local/bin`. It checks the pinned package digest, signing identity and Gatekeeper assessment. To install just this component, run `./keychain-setup.zsh --install`.
 
-Use `with-api-key SERVICE COMMAND [ARGS...]` to load a key for one trusted command. For example, `with-api-key mercury-business mercury status` passes a business credential to the Mercury CLI. The supported service names are `openai`, `cloudflare`, `mercury-business` and `mercury-personal`. All use account `api` inside this utility’s synced Keychain group. Installation does not create credentials. Only use `openai` after explicitly provisioning a current key. Keep the Cloudflare account selected for each project separate from the shared `cloudflare` entry. Developer tools that need the keys are installed separately.
+Use `with-api-key SERVICE COMMAND [ARGS...]` to load a key for one trusted command. The supported service names are `openai`, `cloudflare`, `mercury-business` and `mercury-personal`. All use account `api` inside this utility’s synced Keychain group. Installation does not create credentials. Only use `openai` after explicitly provisioning a current key. Keep the Cloudflare account selected for each project separate from the shared `cloudflare` entry.
 
 The helper can retrieve entries without a prompt in a signed-in session. Other processes running as your user may invoke it too. Avoid running untrusted code in that session. Sync takes time and the Keychain may be unavailable after a restart or while locked. Never put a key in command arguments, dotfiles or shell history.
 
