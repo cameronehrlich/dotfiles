@@ -29,6 +29,26 @@ Keep server jobs, project helpers and machine-specific toolchains out of the sha
 
 Run `./setup.zsh --check` to verify the shared setup. Authentication and tailnet membership are separate per-device steps.
 
+## API keys on a new Mac
+
+Enable Passwords & Keychain sync in iCloud for the same Apple Account on each Mac. The setup script installs [icloud-keychain v2.0.0](https://github.com/piotrrojek/icloud-keychain/releases/tag/v2.0.0) in `~/.local/lib` and links it into `~/.local/bin`. It checks the pinned package digest, signing identity and Gatekeeper assessment. To install just this component, run `./keychain-setup.zsh --install`.
+
+Use `with-api-key SERVICE COMMAND [ARGS...]` to load a key for one trusted command. For example, `with-api-key openai python3 my_script.py` gives the script access to `OPENAI_API_KEY`. The four service names are `openai`, `cloudflare`, `mercury-business` and `mercury-personal`. All use account `api` inside this utility’s synced Keychain group. Developer tools that need the keys are installed separately.
+
+The helper can retrieve entries without a prompt in a signed-in session. Other processes running as your user may invoke it too. Avoid running untrusted code in that session. Sync takes time and the Keychain may be unavailable after a restart or while locked. Never put a key in command arguments, dotfiles or shell history.
+
+To check a synced item without printing its value, run `icloud-keychain get --sync openai api >/dev/null && echo Available`. To rotate one, use a hidden prompt in an interactive Zsh shell with tracing off. The example updates the OpenAI entry across devices.
+
+```zsh
+(
+  unsetopt xtrace
+  read -rs 'newkey?New OpenAI key: ' || exit 1
+  print
+  [[ -n $newkey ]] || exit 1
+  print -rn -- "$newkey" | icloud-keychain set --sync --stdin --raw openai api
+)
+```
+
 ## GitHub and SSH
 
 Run `gh auth status` first. If needed, run `gh auth login --hostname github.com --git-protocol https --web`. Confirm your account with `gh api user --jq .login`. Configure your commit name and email locally, outside this public repo.

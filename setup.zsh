@@ -34,6 +34,8 @@ if [[ -x "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" 
   HOMEBREW_BUNDLE_CASK_SKIP+=" visual-studio-code"
 fi
 
+./keychain-setup.zsh "$mode"
+
 rc="$HOME/.zshrc"
 if [[ "$mode" == --install ]]; then
   brew bundle install --no-upgrade --file=Brewfile
