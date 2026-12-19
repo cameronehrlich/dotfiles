@@ -90,6 +90,12 @@ The [`--update-adc` option](https://cloud.google.com/sdk/gcloud/reference/auth/l
 
 To check access interactively, use `gcloud projects list` and [`firebase projects:list`](https://firebase.google.com/docs/cli). Select the intended project explicitly with `--project PROJECT_ID`. The setup script leaves authentication and global project settings alone.
 
+## Cloudflare CLI
+
+The Brewfile supplies Node.js. Setup installs the official [Cloudflare CLI](https://developers.cloudflare.com/cf/get-started/) from npm under the Homebrew prefix. It installs 1.2.0 on new Macs and keeps newer stable versions. To check it separately run `/bin/zsh -f ./cloudflare-setup.zsh --check`. Use `--install` to install the CLI after Homebrew Node.js is available.
+
+Use the standard `cf` command. Run `cf auth list` first and `cf auth login --use-keyring` if needed on each Mac. The CLI refreshes its OAuth access token automatically while the refresh grant remains valid. Verify access with `cf accounts list`. Choose the intended account for each project. Avoid a shell-wide API token because it takes precedence over personal logins and directory profiles. Setup does not sign in, set an account, migrate projects or remove Wrangler. Preview individual projects with `cf migrate --dry-run` in a clean working copy.
+
 ## Keep both Macs current
 
 Add shared packages to `Brewfile` and shell changes to `.zshrc`. Run `./setup.zsh --install`, test a new shell, review the diff and commit the changes. On the other Mac, review incoming changes before loading them, then run

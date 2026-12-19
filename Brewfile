@@ -9,6 +9,7 @@ brew "zsh-completions"
 brew "zsh-syntax-highlighting"
 
 # Cloud tools
+brew "node"
 cask "gcloud-cli"
 brew "firebase-cli"
 brew "gogcli"

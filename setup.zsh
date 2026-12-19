@@ -68,6 +68,7 @@ if [[ "$mode" == --install ]]; then
   fi
 fi
 
+/bin/zsh -f ./cloudflare-setup.zsh "$mode"
 /bin/zsh -f ./macos.zsh "$mode"
 brew bundle check --no-upgrade --file=Brewfile
 [[ -x "$claude" ]] || { print -u2 'Check Claude in /Applications.'; exit 1; }
@@ -79,12 +80,13 @@ brew bundle check --no-upgrade --file=Brewfile
 /bin/zsh -lic '
   (( $+functions[omz] && $+commands[gh] && $+commands[code] &&
      $+commands[uv] && $+commands[gog] && $+commands[rg] &&
-     $+commands[gcloud] && $+commands[firebase] &&
+     $+commands[gcloud] && $+commands[firebase] && $+commands[cf] &&
      $+functions[_zsh_autosuggest_start] && $+functions[fzf-history-widget] &&
      $+functions[z] && $+functions[_zsh_highlight] )) &&
   [[ ${commands[mercury]-} -ef "$HOME/.local/bin/mercury" ]] &&
+  [[ ${commands[cf]-} -ef "$HOMEBREW_PREFIX/bin/cf" ]] &&
   [[ ! -x "$HOME/.local/bin/gog" || ${commands[gog]-} -ef "$HOME/.local/bin/gog" ]] &&
   [[ -n ${_comps[brew]-} && -n ${_comps[gh]-} &&
      -n ${fpath[(r)$HOMEBREW_PREFIX/opt/zsh-completions/share/zsh-completions]} ]]
-' || { print -u2 'Check the login shell, plugins, completions and CLI paths including ~/.local/bin/gog.'; exit 1; }
+' || { print -u2 'Check the login shell, plugins, completions and CLI paths including cf and ~/.local/bin/gog.'; exit 1; }
 print 'Brewfile, desktop apps, CLI tools, Zsh, completions and macOS preferences verified.'
