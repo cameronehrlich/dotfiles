@@ -23,7 +23,7 @@ The installer adds missing Brewfile entries, clones [Oh My Zsh](https://ohmyz.sh
 
 - **Brewfile** installs GitHub CLI, ChatGPT, stable Chrome, [Slack](https://formulae.brew.sh/cask/slack), VS Code (including `code`), [Wispr Flow](https://formulae.brew.sh/cask/wispr-flow) and the shell tools below. Existing copies in `/Applications` are left in place. To install only Slack, run `HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install --cask slack`. Open Slack and sign in to your workspaces on each Mac. Open Wispr Flow on each Mac to sign in and review its permission requests. If VS Code was installed manually, use its Command Palette to install the `code` command in PATH.
 - **[Google Cloud CLI](https://formulae.brew.sh/cask/gcloud-cli) and [Firebase CLI](https://formulae.brew.sh/formula/firebase-cli)** use Homebrew’s existing shell path. Homebrew manages Python and Node.js for these tools. Setup checks that `gcloud` and `firebase` are available in a login shell. Verify with `gcloud --version` and `firebase --version`. Sign-in and project selection are separate from setup.
-- **[Mercury CLI](https://github.com/MercuryTechnologies/mercury-cli)** installs to `~/.local/bin/mercury`. For a fresh install, `./mercury-setup.zsh --install` verifies the SHA-256 checksum of Mercury’s v0.13.2 release for the Mac’s architecture. Existing installations at that path are checked and left in place. Use `with-api-key mercury-personal mercury accounts list` or `with-api-key mercury-business mercury accounts list` in a private terminal to select the account explicitly.
+- **[Mercury CLI](https://github.com/MercuryTechnologies/mercury-cli)** installs to `~/.local/bin/mercury`. For a fresh install, `./mercury-setup.zsh --install` verifies the SHA-256 checksum of Mercury’s v0.13.2 release for the Mac’s architecture. Existing installations at that path are checked and left in place.
 - **.zshrc** loads Homebrew and zsh-completions before Oh My Zsh initializes completion. The `robbyrussell` theme uses the standard Git prompt without the Git alias plugin. The shell disables the terminal bell and adds `~/.local/bin` when present.
 - **Interactive tools** include fzf history search (Ctrl-R), zoxide (`z`), autosuggestions (Right Arrow) and syntax highlighting.
 
@@ -35,21 +35,9 @@ Run `./setup.zsh --check` to verify the shared setup. Authentication and tailnet
 
 Enable Passwords & Keychain sync in iCloud for the same Apple Account on each Mac. The setup script installs [icloud-keychain v2.0.0](https://github.com/piotrrojek/icloud-keychain/releases/tag/v2.0.0) in `~/.local/lib` and links it into `~/.local/bin`. It checks the pinned package digest, signing identity and Gatekeeper assessment. To install just this component, run `./keychain-setup.zsh --install`.
 
-Use `with-api-key SERVICE COMMAND [ARGS...]` to load a key for one trusted command. The supported service names are `openai`, `cloudflare`, `mercury-business` and `mercury-personal`. All use account `api` inside this utility’s synced Keychain group. Installation does not create credentials. Only use `openai` after explicitly provisioning a current key. Keep the Cloudflare account selected for each project separate from the shared `cloudflare` entry.
+Setup installs the utility only. Each project reads its own synced items when needed. Keep service names, account selection and authentication instructions in the consuming project. Never put secrets in dotfiles, command arguments or shell history.
 
-The helper can retrieve entries without a prompt in a signed-in session. Other processes running as your user may invoke it too. Avoid running untrusted code in that session. Sync takes time and the Keychain may be unavailable after a restart or while locked. Never put a key in command arguments, dotfiles or shell history.
-
-To check a synced item without printing its value, run `icloud-keychain get --sync mercury-business api >/dev/null && echo Available`. To rotate one, use a hidden prompt in an interactive Zsh shell with tracing off. The example creates or replaces the optional OpenAI entry across devices. Verify provider access on both Macs before retiring the old value.
-
-```zsh
-(
-  unsetopt xtrace
-  read -rs 'newkey?New OpenAI key: ' || exit 1
-  print
-  [[ -n $newkey ]] || exit 1
-  print -rn -- "$newkey" | icloud-keychain set --sync --stdin --raw openai api
-)
-```
+Other processes running as your user may invoke the utility in a signed-in session. Sync takes time and Keychain may be unavailable while locked or after a restart.
 
 ## GitHub and SSH
 

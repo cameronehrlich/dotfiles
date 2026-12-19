@@ -9,7 +9,6 @@ requirement='anchor apple generic and identifier "com.otherlandlabs.icloud-keych
 app="$HOME/.local/lib/icloud-keychain-$version.app"
 exe="$app/Contents/MacOS/icloud-keychain"
 bin="$HOME/.local/bin"
-repo="${0:A:h}"
 mode=${1:---check}
 [[ $mode == --check || $mode == --install ]] || exit 2
 
@@ -46,5 +45,4 @@ link_tool() {
 }
 if [[ $mode == --install ]]; then mkdir -p "$bin"; fi
 link_tool "$exe" "$bin/icloud-keychain"
-link_tool "$repo/bin/with-api-key" "$bin/with-api-key"
-print "Verified icloud-keychain $version and with-api-key."
+print "Verified icloud-keychain $version."
