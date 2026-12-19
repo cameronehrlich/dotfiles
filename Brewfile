@@ -13,5 +13,6 @@ brew "firebase-cli"
 # Desktop apps (stable releases)
 cask "chatgpt"
 cask "google-chrome"
+cask "slack"
 cask "visual-studio-code"
 cask "wispr-flow"

@@ -30,6 +30,10 @@ fi
 if [[ -x "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" ]]; then
   HOMEBREW_BUNDLE_CASK_SKIP+=" google-chrome"
 fi
+slack="/Applications/Slack.app/Contents/MacOS/Slack"
+if [[ -x "$slack" ]]; then
+  HOMEBREW_BUNDLE_CASK_SKIP+=" slack"
+fi
 if [[ -x "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" ]]; then
   HOMEBREW_BUNDLE_CASK_SKIP+=" visual-studio-code"
 fi
@@ -62,6 +66,7 @@ if [[ "$mode" == --install ]]; then
 fi
 
 brew bundle check --no-upgrade --file=Brewfile
+[[ -x "$slack" ]] || { print -u2 'Check Slack in /Applications.'; exit 1; }
 [[ -x "$wispr" ]] || { print -u2 'Check Wispr Flow in /Applications.'; exit 1; }
 [[ "$rc" -ef "$PWD/.zshrc" ]] || { print -u2 'This checkout is not linked to ~/.zshrc.'; exit 1; }
 [[ "$(defaults read -g ApplePressAndHoldEnabled 2>/dev/null)" == 0 ]] ||
@@ -76,4 +81,4 @@ brew bundle check --no-upgrade --file=Brewfile
   [[ -n ${_comps[brew]-} && -n ${_comps[gh]-} &&
      -n ${fpath[(r)$HOMEBREW_PREFIX/opt/zsh-completions/share/zsh-completions]} ]]
 ' || { print -u2 'Check the login shell, plugins, completions, code, gcloud, firebase and mercury commands.'; exit 1; }
-print 'Brewfile, gcloud, firebase, Wispr Flow, Zsh, completions and hold-to-repeat verified.'
+print 'Brewfile, gcloud, firebase, Slack, Wispr Flow, Zsh, completions and hold-to-repeat verified.'
