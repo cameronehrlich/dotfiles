@@ -1,5 +1,7 @@
 # Terminal
 brew "gh"
+brew "ripgrep"
+brew "uv"
 brew "fzf"
 brew "zoxide"
 brew "zsh-autosuggestions"
@@ -9,10 +11,13 @@ brew "zsh-syntax-highlighting"
 # Cloud tools
 cask "gcloud-cli"
 brew "firebase-cli"
+brew "gogcli"
 
 # Desktop apps (stable releases)
 cask "chatgpt"
+cask "claude"
 cask "google-chrome"
+cask "orbstack"
 cask "slack"
 cask "visual-studio-code"
 cask "wispr-flow"

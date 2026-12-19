@@ -15,12 +15,14 @@ exec /bin/zsh -l
 
 ChatGPT is the first desktop app in the Brewfile. If you want it before cloning this repo, run `brew install --cask chatgpt` after installing Homebrew. Open ChatGPT and sign in on each Mac.
 
-The installer adds missing Brewfile entries, clones [Oh My Zsh](https://ohmyz.sh/) if absent, links `~/.zshrc` to `~/dotfiles/.zshrc` and enables hold-to-repeat. Relaunch open apps to pick up the keyboard change. To restore the macOS keyboard default, run `defaults delete -g ApplePressAndHoldEnabled`.
+The installer adds missing Brewfile entries, clones [Oh My Zsh](https://ohmyz.sh/) if absent, links `~/.zshrc` to `~/dotfiles/.zshrc` and applies the [desktop preferences](#desktop-preferences). Review those settings before running the installer on an existing Mac.
 
 **Existing Mac** — Review any existing `~/.zshrc` before switching. The installer stops at the linking step if it finds a different file. Save it with `mv ~/.zshrc ~/.zshrc.backup-$(date +%Y%m%d-%H%M%S)`, rerun the installer, and copy any machine-specific settings you still need into `~/.zshrc.local`. Keep that file outside the repo. To roll back, unlink the symlink and move your backup back into place.
 
 ## What’s shared
 
+- **Development apps** include the Claude desktop app and OrbStack. Open Claude to sign in. Open OrbStack to complete its first-run setup. Existing app bundles are respected. Docker Desktop is outside this setup.
+- **Command-line tools** include ripgrep (`rg`), `uv` for Python projects and `gogcli` for Google Workspace. The installer leaves an existing `~/.local/bin/gog` launcher intact. The login-shell check verifies that it takes precedence over Homebrew when present. On a new Mac, restore any private integration separately. The Brewfile supplies the CLI only.
 - **Brewfile** installs GitHub CLI, ChatGPT, stable Chrome, [Slack](https://formulae.brew.sh/cask/slack), VS Code (including `code`), [Wispr Flow](https://formulae.brew.sh/cask/wispr-flow) and the shell tools below. Existing copies in `/Applications` are left in place. To install only Slack, run `HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install --cask slack`. Open Slack and sign in to your workspaces on each Mac. Open Wispr Flow on each Mac to sign in and review its permission requests. If VS Code was installed manually, use its Command Palette to install the `code` command in PATH.
 - **[Google Cloud CLI](https://formulae.brew.sh/cask/gcloud-cli) and [Firebase CLI](https://formulae.brew.sh/formula/firebase-cli)** use Homebrew’s existing shell path. Homebrew manages Python and Node.js for these tools. Setup checks that `gcloud` and `firebase` are available in a login shell. Verify with `gcloud --version` and `firebase --version`. Sign-in and project selection are separate from setup.
 - **[Mercury CLI](https://github.com/MercuryTechnologies/mercury-cli)** installs to `~/.local/bin/mercury`. For a fresh install, `./mercury-setup.zsh --install` verifies the SHA-256 checksum of Mercury’s v0.13.2 release for the Mac’s architecture. Existing installations at that path are checked and left in place.
@@ -30,6 +32,20 @@ The installer adds missing Brewfile entries, clones [Oh My Zsh](https://ohmyz.sh
 Keep server jobs, project helpers and machine-specific toolchains out of the shared shell. Use `~/.zshrc.local` for local overrides. Store credentials outside Git and avoid unlocking Keychain from shell startup scripts.
 
 Run `./setup.zsh --check` to verify the shared setup. Authentication and tailnet membership are separate per-device steps.
+
+## Desktop preferences
+
+From this directory, run `/bin/zsh -f ./macos.zsh --check` to see differences or `/bin/zsh -f ./macos.zsh --install` to apply only these settings. The helper writes changed preferences only. It leaves running apps alone.
+
+| Setting | Shared choice |
+| --- | --- |
+| Keyboard | Hold a letter to repeat, fastest repeat and shortest delay on the macOS sliders (`KeyRepeat=2`, `InitialKeyRepeat=15`) |
+| Trackpad | Tap to click and light click pressure for built-in and Bluetooth trackpads |
+| Apple mouse | Secondary click on the right |
+| Finder | Prefer column view for folders without a saved view |
+| Dock | Automatically hide and show, 28-point icons |
+
+The check reads saved preferences. Relaunch affected apps or sign out and back in when convenient if a device or app still uses an earlier value. Existing per-folder Finder views, tracking speed and gestures stay intact. To roll back, restore prior values in System Settings and Finder. For a previously unset keyboard preference, remove just its override with `defaults delete -g KeyRepeat`, `defaults delete -g InitialKeyRepeat` or `defaults delete -g ApplePressAndHoldEnabled`. A later `--install` reapplies the shared choices.
 
 ## API keys on a new Mac
 

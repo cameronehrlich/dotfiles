@@ -27,6 +27,10 @@ export HOMEBREW_BUNDLE_CASK_SKIP="${HOMEBREW_BUNDLE_CASK_SKIP:-}"
 if [[ -x "/Applications/ChatGPT.app/Contents/MacOS/ChatGPT" ]]; then
   HOMEBREW_BUNDLE_CASK_SKIP+=" chatgpt"
 fi
+claude="/Applications/Claude.app/Contents/MacOS/Claude"
+orbstack="/Applications/OrbStack.app/Contents/MacOS/OrbStack"
+[[ ! -x "$claude" ]] || HOMEBREW_BUNDLE_CASK_SKIP+=" claude"
+[[ ! -x "$orbstack" ]] || HOMEBREW_BUNDLE_CASK_SKIP+=" orbstack"
 if [[ -x "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" ]]; then
   HOMEBREW_BUNDLE_CASK_SKIP+=" google-chrome"
 fi
@@ -62,23 +66,25 @@ if [[ "$mode" == --install ]]; then
     fi
     ln -s "$PWD/.zshrc" "$rc"
   fi
-  defaults write -g ApplePressAndHoldEnabled -bool false
 fi
 
+/bin/zsh -f ./macos.zsh "$mode"
 brew bundle check --no-upgrade --file=Brewfile
+[[ -x "$claude" ]] || { print -u2 'Check Claude in /Applications.'; exit 1; }
+[[ -x "$orbstack" ]] || { print -u2 'Check OrbStack in /Applications.'; exit 1; }
 [[ -x "$slack" ]] || { print -u2 'Check Slack in /Applications.'; exit 1; }
 [[ -x "$wispr" ]] || { print -u2 'Check Wispr Flow in /Applications.'; exit 1; }
 [[ "$rc" -ef "$PWD/.zshrc" ]] || { print -u2 'This checkout is not linked to ~/.zshrc.'; exit 1; }
-[[ "$(defaults read -g ApplePressAndHoldEnabled 2>/dev/null)" == 0 ]] ||
-  { print -u2 'Hold-to-repeat is not enabled.'; exit 1; }
 
 /bin/zsh -lic '
   (( $+functions[omz] && $+commands[gh] && $+commands[code] &&
+     $+commands[uv] && $+commands[gog] && $+commands[rg] &&
      $+commands[gcloud] && $+commands[firebase] &&
      $+functions[_zsh_autosuggest_start] && $+functions[fzf-history-widget] &&
      $+functions[z] && $+functions[_zsh_highlight] )) &&
   [[ ${commands[mercury]-} -ef "$HOME/.local/bin/mercury" ]] &&
+  [[ ! -x "$HOME/.local/bin/gog" || ${commands[gog]-} -ef "$HOME/.local/bin/gog" ]] &&
   [[ -n ${_comps[brew]-} && -n ${_comps[gh]-} &&
      -n ${fpath[(r)$HOMEBREW_PREFIX/opt/zsh-completions/share/zsh-completions]} ]]
-' || { print -u2 'Check the login shell, plugins, completions, code, gcloud, firebase and mercury commands.'; exit 1; }
-print 'Brewfile, gcloud, firebase, Slack, Wispr Flow, Zsh, completions and hold-to-repeat verified.'
+' || { print -u2 'Check the login shell, plugins, completions and CLI paths including ~/.local/bin/gog.'; exit 1; }
+print 'Brewfile, desktop apps, CLI tools, Zsh, completions and macOS preferences verified.'
