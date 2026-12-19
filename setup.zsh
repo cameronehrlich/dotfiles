@@ -27,6 +27,8 @@ export HOMEBREW_BUNDLE_CASK_SKIP="${HOMEBREW_BUNDLE_CASK_SKIP:-}"
 if [[ -x "/Applications/ChatGPT.app/Contents/MacOS/ChatGPT" ]]; then
   HOMEBREW_BUNDLE_CASK_SKIP+=" chatgpt"
 fi
+antigravity="/Applications/Antigravity.app/Contents/MacOS/Antigravity"
+[[ ! -x "$antigravity" ]] || HOMEBREW_BUNDLE_CASK_SKIP+=" antigravity"
 claude="/Applications/Claude.app/Contents/MacOS/Claude"
 orbstack="/Applications/OrbStack.app/Contents/MacOS/OrbStack"
 [[ ! -x "$claude" ]] || HOMEBREW_BUNDLE_CASK_SKIP+=" claude"
@@ -71,6 +73,8 @@ fi
 /bin/zsh -f ./cloudflare-setup.zsh "$mode"
 /bin/zsh -f ./macos.zsh "$mode"
 brew bundle check --no-upgrade --file=Brewfile
+[[ -x "$antigravity" ]] || { print -u2 'Check Antigravity in /Applications.'; exit 1; }
+[[ -d /Applications/Amphetamine.app ]] || { print -u2 'Check Amphetamine in the Mac App Store.'; exit 1; }
 [[ -x "$claude" ]] || { print -u2 'Check Claude in /Applications.'; exit 1; }
 [[ -x "$orbstack" ]] || { print -u2 'Check OrbStack in /Applications.'; exit 1; }
 [[ -x "$slack" ]] || { print -u2 'Check Slack in /Applications.'; exit 1; }
