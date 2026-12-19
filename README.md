@@ -71,6 +71,21 @@ For a passphrase-free key, use `ssh-add ~/.ssh/id_ed25519` instead of the Keycha
 
 Run `./setup.zsh --tailscale` for the [standalone Tailscale app](https://tailscale.com/docs/concepts/macos-variants). If Tailscale is already installed the script opens it. Approve the macOS network extension and VPN prompts, then use the menu bar to log in to the existing tailnet. Verify the Mac appears as connected. Keep auth keys and peer details out of this repo.
 
+## Google Cloud and Firebase on a development Mac
+
+Homebrew installs both CLIs. Run `./setup.zsh --check` to check the login shell, then use `gcloud --version` and `firebase --version` to check each installation. Sign in separately on each Mac.
+
+For a new development Mac that also needs [Application Default Credentials](https://cloud.google.com/docs/authentication/set-up-adc-local-dev-environment) for local application code, run these commands in Terminal and complete the browser prompts.
+
+```zsh
+gcloud auth login --update-adc
+firebase login
+```
+
+The [`--update-adc` option](https://cloud.google.com/sdk/gcloud/reference/auth/login) overwrites existing application credentials. Use `gcloud auth login` without that flag for CLI-only access or to preserve an existing impersonation configuration. Keep developer sessions and server identities separate. Keep credentials and CLI caches out of Git and shared folders.
+
+To check access interactively, use `gcloud projects list` and [`firebase projects:list`](https://firebase.google.com/docs/cli). Select the intended project explicitly with `--project PROJECT_ID`. The setup script leaves authentication and global project settings alone.
+
 ## Keep both Macs current
 
 Add shared packages to `Brewfile` and shell changes to `.zshrc`. Run `./setup.zsh --install`, test a new shell, review the diff and commit the changes. On the other Mac, review incoming changes before loading them, then run
@@ -81,9 +96,5 @@ git pull --ff-only
 ./setup.zsh --install
 exec /bin/zsh -l
 ```
-
-### Cloud CLI verification
-
-On the Apple Silicon Mac, an isolated Zsh login shell using the shared Homebrew initialization found Google Cloud SDK 596.0.0 and Firebase CLI 16.0.0. Homebrew selects versions at installation time. The bundle check passed with the existing ChatGPT app skipped as in `setup.zsh`. The full setup script was left unrun to avoid Keychain and preference changes. On another Mac, repeat the two version checks after installation.
 
 The installer skips upgrades of installed packages. Use Homebrew and app updates for new versions. Keep Xcode current through the App Store on build machines. The script leaves the selected developer directory alone. Install language runtimes and dependencies per project.
