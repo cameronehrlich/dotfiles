@@ -22,6 +22,7 @@ The installer adds missing Brewfile entries, clones [Oh My Zsh](https://ohmyz.sh
 ## What’s shared
 
 - **Antigravity and Amphetamine** come from Homebrew and the Mac App Store respectively. Before installing, sign in to the App Store and acquire the free [Amphetamine app](https://apps.apple.com/app/id937984704) once. The Brewfile uses `mas` for the installation and macOS may request administrator approval. Launching Amphetamine and starting a session are separate choices.
+- **System icons** — In System Settings → Menu Bar, keep Clock and Wi-Fi visible. Show Battery with percentage on laptops only. Hide Bluetooth, Spotlight, Siri, AirDrop, VPN and Time Machine. Leave other controls as configured. Check icon visibility manually because macOS stores some switches in protected or version-specific preferences.
 - **Menu bar** — In System Settings → Menu Bar → Menu Bar Controls, allow Amphetamine, Tailscale, Wispr Flow and computer-use indicators. Hide ChatGPT, Slack, Claude, Antigravity and OrbStack. Recheck after each app first registers an icon. Keep the switches for the ChatGPT helper apps separate from the main app. The installer leaves the per-device registration database and icon positions intact.
 
 - **Development apps** include the Claude desktop app and OrbStack. Open Claude to sign in. Open OrbStack to complete its first-run setup. Existing app bundles are respected. Docker Desktop is outside this setup.
@@ -47,6 +48,7 @@ From this directory, run `/bin/zsh -f ./macos.zsh --check` to see differences or
 | Apple mouse | Secondary click on the right |
 | Finder | Prefer column view for folders without a saved view |
 | Dock | Automatically hide and show, 28-point icons |
+| Battery | Show percentage on Macs with an internal battery |
 
 The check reads saved preferences. Relaunch affected apps or sign out and back in when convenient if a device or app still uses an earlier value. Existing per-folder Finder views, tracking speed and gestures stay intact. To roll back, restore prior values in System Settings and Finder. For a previously unset keyboard preference, remove just its override with `defaults delete -g KeyRepeat`, `defaults delete -g InitialKeyRepeat` or `defaults delete -g ApplePressAndHoldEnabled`. A later `--install` reapplies the shared choices.
 

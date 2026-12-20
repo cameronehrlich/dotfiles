@@ -48,4 +48,9 @@ done
 preference com.apple.finder FXPreferredViewStyle string clmv
 preference com.apple.dock autohide bool 1
 preference com.apple.dock tilesize int 28
+
+# Skip desktops, including those connected to a UPS.
+if /usr/bin/pmset -g batt | /usr/bin/grep -q 'InternalBattery'; then
+  preference com.apple.controlcenter BatteryShowPercentage bool 1 host
+fi
 exit "$failures"
