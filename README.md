@@ -76,6 +76,19 @@ ssh -T git@github.com
 
 For a passphrase-free key, use `ssh-add ~/.ssh/id_ed25519` instead of the Keychain command. Only upload the public `.pub` file. Compare the first host prompt with [GitHub’s SSH fingerprints](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints). GitHub's successful greeting exits with status 1 because it offers no shell. After verifying the username, switch this checkout with `git remote set-url origin git@github.com:cameronehrlich/dotfiles.git`.
 
+## Project workspaces
+
+After GitHub SSH access is ready, install the pinned private `project` CLI and its Codex workspace skill. Use an existing Python 3.11 or newer and uv. These targeted commands leave the rest of setup alone.
+
+```zsh
+./setup.zsh --workspaces
+./setup.zsh --check-workspaces
+```
+
+To include Catchup and Distill, pass the reviewed private skills directory as the last argument to both commands. The installer copies only each skill's `SKILL.md` and `agents/openai.yaml`. Private instructions stay outside dotfiles. Checks work offline. Review differing local copies and move them aside before updating. Open a fresh Codex session to pick up installed skills.
+
+The general bootstrap prints a reminder because a new Mac may still need Git access. These tools never create a workspace, migrate a project or set up cloud storage during installation.
+
 ## Join the tailnet
 
 Run `./setup.zsh --tailscale` for the [standalone Tailscale app](https://tailscale.com/docs/concepts/macos-variants). If Tailscale is already installed the script opens it. Approve the macOS network extension and VPN prompts, then use the menu bar to log in to the existing tailnet. Verify the Mac appears as connected. Keep auth keys and peer details out of this repo.

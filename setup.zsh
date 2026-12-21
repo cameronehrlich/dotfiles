@@ -1,12 +1,18 @@
 #!/bin/zsh -f
 # Run from anywhere. Default to a check, with separate opt-ins for changes.
 set -eu
-cd "${0:A:h}"
+here=${0:A:h}
 mode=${1:---check}
 case "$mode" in
   --check|--install|--tailscale) ;;
-  *) print -u2 'Usage: ./setup.zsh [--check|--install|--tailscale]'; exit 2 ;;
+  --workspaces|--check-workspaces)
+    shift
+    if [[ $mode == --workspaces ]]; then action=--install; else action=--check; fi
+    exec /bin/zsh -f "$here/workspaces-setup.zsh" "$action" "$@"
+    ;;
+  *) print -u2 'Usage: ./setup.zsh [--check|--install|--tailscale|--workspaces|--check-workspaces]'; exit 2 ;;
 esac
+cd "$here"
 
 if ! (( $+commands[brew] )); then
   print -u2 'Install Homebrew from https://brew.sh/ and follow its PATH instructions first.'
@@ -94,3 +100,6 @@ brew bundle check --no-upgrade --file=Brewfile
      -n ${fpath[(r)$HOMEBREW_PREFIX/opt/zsh-completions/share/zsh-completions]} ]]
 ' || { print -u2 'Check the login shell, plugins, completions and CLI paths including cf and ~/.local/bin/gog.'; exit 1; }
 print 'Brewfile, desktop apps, CLI tools, Zsh, completions and macOS preferences verified.'
+if [[ $mode == --install ]]; then
+  print 'After GitHub SSH setup, run ./setup.zsh --workspaces for the private workspace tools.'
+fi
