@@ -1,5 +1,5 @@
 #!/bin/zsh -f
-# Post-authentication setup. Keep the private skill sources out of dotfiles.
+# New installs use Homebrew. Preserve the installer used by existing uv setups.
 set -eu
 set -o pipefail
 umask 077
@@ -11,18 +11,41 @@ if (( $# > 2 )) || [[ $mode != --install && $mode != --check ]]; then
 fi
 
 fail() { print -u2 -- "$1"; exit 1; }
-pin=a26bd33340256bc42a374392bda5029280e3f367
-companion_sha=971eb864231a21fc786caaaa3f10ab94181abf117d585b28fa439c55488c3d55
-previous_pin=a630fb187983f07352341b8767ab3a4bd6e120db
-previous_sha=ae54cc1f17fbeb454125cde11d5143d0d798cafdfd2ce1f98ced461ffe9a11b0
+pin=11f63ff4988dc061dd19bf42cfca27e847cad0a9
+companion_sha=1e3bb1f3f1108d2375258625f1d21c7f110ff5adeb434feea4f6651c09c0c2e4
+formula_sha=28888fc561b751e3c5c4037671c72ab44bee034247d725325a297a0f2f83f7ee
+tap=cameronehrlich/workspaces
+tap_url=https://github.com/cameronehrlich/project-workspaces.git
+previous_pin=a26bd33340256bc42a374392bda5029280e3f367
+previous_sha=971eb864231a21fc786caaaa3f10ab94181abf117d585b28fa439c55488c3d55
+legacy_pin=a630fb187983f07352341b8767ab3a4bd6e120db
+legacy_sha=ae54cc1f17fbeb454125cde11d5143d0d798cafdfd2ce1f98ced461ffe9a11b0
 repo=ssh://git@github.com/cameronehrlich/project-workspaces.git
 export UV_PYTHON_DOWNLOADS=never GIT_TERMINAL_PROMPT=0
 export GIT_SSH_COMMAND='ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UpdateHostKeys=no -o ForwardAgent=no'
 export PATH="$HOME/.local/bin:$PATH"
-(( $+commands[uv] )) || fail 'Install uv first.'
+export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
 if [[ $mode == --check ]]; then export UV_OFFLINE=1; fi
-bin=$(uv tool dir --bin)/project
-tool=$(uv tool dir)/project-workspaces
+# An unavailable uv binary or a broken link must not turn an upgrade into a second install.
+if (( $+commands[uv] )); then
+  tool=$(uv tool dir)/project-workspaces
+  bin=$(uv tool dir --bin)/project
+else
+  tool=${UV_TOOL_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/uv/tools}/project-workspaces
+  bin=${UV_TOOL_BIN_DIR:-${XDG_BIN_HOME:-$HOME/.local/bin}}/project
+fi
+if [[ -e $tool || -L $tool ]]; then
+  (( $+commands[uv] )) || fail 'Restore uv to check the existing Project Workspaces installation.'
+  manager=uv
+else
+  [[ ! -L $bin || -e $bin ]] || fail 'Review the existing broken project link.'
+  manager=brew
+  (( $+commands[brew] )) || fail 'Install Homebrew first.'
+  prefix=$(brew --prefix)
+  bin=$prefix/bin/project
+  tool=$prefix/opt/project-workspaces
+  companion=$tool/share/project-workspaces/skills/project-workspaces
+fi
 skills=${CODEX_HOME:-$HOME/.codex}/skills
 dest=$skills/project-workspaces
 [[ ! -L $skills ]] || fail 'Review the existing skills symlink.'
@@ -41,7 +64,20 @@ skill_digest() {
   print -r -- "${result%% *}"
 }
 
+reviewed_formula() {
+  local digest
+  [[ -f $1 && ! -L $1 ]] || return 1
+  digest=$(shasum -a 256 "$1") || return 1
+  [[ ${digest%% *} == $formula_sha ]]
+}
+
 installed_at() {
+  if [[ $manager == brew ]]; then
+    [[ $1 == $pin && -x $bin && $bin -ef $tool/bin/project ]] &&
+      reviewed_formula "$tool/.brew/project-workspaces.rb" &&
+      [[ $(skill_digest "$companion") == $companion_sha ]]
+    return
+  fi
   [[ ! -L $tool && -x $bin && $bin -ef $tool/bin/project &&
      ! -L $tool/uv-receipt.toml && -f $tool/uv-receipt.toml ]] &&
     grep -Fq "$repo?rev=$1\"" "$tool/uv-receipt.toml"
@@ -52,11 +88,12 @@ if (( $+commands[project] )) && [[ ! ${commands[project]} -ef $bin ]]; then
   fail 'Another project command is on PATH.'
 fi
 if [[ -e $bin || -L $bin || -e $tool || -L $tool ]]; then
-  installed_at "$pin" || installed_at "$previous_pin" || fail 'Review the existing CLI source or revision.'
+  installed_at "$pin" || installed_at "$previous_pin" || installed_at "$legacy_pin" || fail 'Review the existing CLI source or revision.'
 fi
 current=missing
 if [[ -e $dest || -L $dest ]]; then
   current=$(skill_digest "$dest") || fail 'Review the local workspace skill structure.'
+  if [[ $current == $legacy_sha ]]; then previous_sha=$legacy_sha; fi
   [[ $current == $companion_sha || $current == $previous_sha ]] ||
     fail 'Review local changes in project-workspaces before upgrading.'
 fi
@@ -85,7 +122,7 @@ done
 if [[ $mode == --install ]]; then
   stage=$skills/.workspace-update
   [[ ! -e $stage && ! -L $stage ]] || fail "Review the interrupted update in $stage."
-  if [[ $current != $companion_sha ]]; then
+  if [[ $manager == uv && $current != $companion_sha ]]; then
     scratch=$(mktemp -d)
     trap 'rm -r -- "$scratch"' EXIT
     git init -q "$scratch"
@@ -95,7 +132,19 @@ if [[ $mode == --install ]]; then
     [[ $(skill_digest "$companion") == $companion_sha ]] || fail 'Check the reviewed skill digest.'
   fi
   if ! installed_at "$pin"; then
-    uv tool install --no-python-downloads --reinstall "git+$repo@$pin"
+    if [[ $manager == uv ]]; then
+      uv tool install --no-python-downloads --reinstall "git+$repo@$pin"
+    else
+      tap_dir=$(brew --repository "$tap")
+      if [[ ! -e $tap_dir && ! -L $tap_dir ]]; then
+        brew tap "$tap" "$tap_url"
+      fi
+      [[ ! -L $tap_dir && $(git -C "$tap_dir" config --local --get-all remote.origin.url) == $tap_url ]] ||
+        fail 'Review the existing workspace tap remote.'
+      reviewed_formula "$tap_dir/Formula/project-workspaces.rb" ||
+        fail 'The tap formula differs from the reviewed version. Check the tap and installer revisions.'
+      brew install "$tap/project-workspaces"
+    fi
   fi
   installed_at "$pin" || fail 'Check the new CLI before installing skills.'
   "$bin" spec >/dev/null
@@ -140,5 +189,5 @@ installed_at "$pin" || fail 'Run the workspace installer to update the CLI.'
 [[ $(skill_digest "$dest") == $companion_sha ]] || fail 'Run the workspace installer to update the skill.'
 "$bin" --version
 "$bin" spec >/dev/null
-print "Verified project $pin and project-workspaces $companion_sha."
+print "Verified $manager project $pin and project-workspaces $companion_sha."
 if (( ${#names} )); then print "Verified ${(j:, :)names}."; fi

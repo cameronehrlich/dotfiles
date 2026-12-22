@@ -78,20 +78,20 @@ For a passphrase-free key, use `ssh-add ~/.ssh/id_ed25519` instead of the Keycha
 
 ## Project workspaces
 
-After GitHub SSH access is ready, install the pinned private `project` CLI and its Codex workspace skill. Use an existing Python 3.11 or newer and uv. These targeted commands leave the rest of setup alone.
+For a new Mac, install [Project Workspaces](https://github.com/cameronehrlich/project-workspaces) with Homebrew and copy its bundled Codex skill. Run these commands from the dotfiles checkout. They leave the rest of setup alone.
 
 ```zsh
 ./setup.zsh --workspaces
 ./setup.zsh --check-workspaces
 ```
 
-To include Catchup and Distill, pass the reviewed private skills directory as the last argument to both commands. The installer copies only each skill's `SKILL.md` and `agents/openai.yaml`. Private instructions stay outside dotfiles. Checks work offline. Open a fresh Codex session to pick up installed skills.
+New installs use the custom `cameronehrlich/workspaces` tap in the public Project Workspaces repository. The installer checks the tap origin and formula digest before installation. No GitHub sign-in or separate uv installation is required for this path.
 
-The same `--workspaces` command upgrades the workspace CLI and companion from the previous reviewed pin. A matching installation can be checked and reused offline. Unknown revisions, extra skill files, local edits and symlinks require review. If a switch was interrupted, compare the installed skill with any `.workspace-update` directory under the skills folder before resuming. Keep local edits. The other two skills still require a separate review when they differ.
+Existing managed uv installations stay with uv. Running `--workspaces` explicitly upgrades a known previous CLI and skill in place using the existing GitHub SSH connection. The installer stops on unknown versions, competing commands, local skill edits, or an interrupted update. A check runs offline without changing the installation.
 
-When updating the pin, move the current pin and digest to the previous pair. From the new reviewed revision's `skills/project-workspaces` directory, compute the new digest with `shasum -a 256 SKILL.md agents/openai.yaml | shasum -a 256`. Run `python3 -m unittest discover -s tests` in dotfiles for offline installer checks.
+To include Catchup and Distill, pass the reviewed private skills directory as the last argument to both commands. Private instructions stay outside dotfiles. Open a fresh Codex session to pick up installed skills.
 
-The general bootstrap prints a reminder because a new Mac may still need Git access. These tools never create a workspace, migrate a project or set up cloud storage during installation.
+When updating pins, record the reviewed source commit, the SHA-256 of `Formula/project-workspaces.rb`, and the skill digest from `shasum -a 256 SKILL.md agents/openai.yaml | shasum -a 256` in the companion directory. Retain the previous reviewed pair for upgrades. Run `python3 -m unittest discover -s tests` before publishing. If a switch was interrupted, compare the existing skill and `.workspace-update` before resuming.
 
 ## Join the tailnet
 

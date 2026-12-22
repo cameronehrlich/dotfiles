@@ -101,5 +101,5 @@ brew bundle check --no-upgrade --file=Brewfile
 ' || { print -u2 'Check the login shell, plugins, completions and CLI paths including cf and ~/.local/bin/gog.'; exit 1; }
 print 'Brewfile, desktop apps, CLI tools, Zsh, completions and macOS preferences verified.'
 if [[ $mode == --install ]]; then
-  print 'After GitHub SSH setup, run ./setup.zsh --workspaces for the private workspace tools.'
+  print 'Run ./setup.zsh --workspaces for Project Workspaces and its Codex skill.'
 fi

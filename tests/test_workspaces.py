@@ -1,4 +1,4 @@
-"""Offline installer tests with synthetic skills, a local Git source and a fake uv."""
+"""Offline installer tests with synthetic skills, a local Git source, and fake package managers."""
 
 import hashlib
 import os
@@ -86,6 +86,8 @@ print -r -- "git = \"${${arg#git+}%@*}?rev=${arg##*@}\"" > "$tool/uv-receipt.tom
 if [[ -n ${EDIT:-} ]]; then echo draft > "$HOME/.codex/skills/project-workspaces/SKILL.md"; fi
 """)
         uv.chmod(0o700)
+        self.values = values
+        self.uv = uv
         self.new_script = script
         self.old_script = script.replace(values["pin"], values["previous_pin"]).replace(
             values["companion_sha"], values["previous_sha"]
@@ -104,8 +106,147 @@ if [[ -n ${EDIT:-} ]]; then echo draft > "$HOME/.codex/skills/project-workspaces
 
     def install_previous(self):
         self.script.write_text(self.old_script)
+        subprocess.run(
+            [
+                self.uv,
+                "tool",
+                "install",
+                f"git+{self.values['repo']}@{self.values['previous_pin']}",
+            ],
+            env=self.env,
+            check=True,
+        )
         self.invoke()
         self.script.write_text(self.new_script)
+
+    def mock_brew(self):
+        prefix = self.home / "brew"
+        remote = self.home / "tap"
+        subprocess.run(["git", "init", "-q", str(remote)], env=self.env, check=True)
+        subprocess.run(
+            [
+                "git",
+                "-C",
+                str(remote),
+                "remote",
+                "add",
+                "origin",
+                "https://github.com/cameronehrlich/project-workspaces.git",
+            ],
+            env=self.env,
+            check=True,
+        )
+        (remote / "Formula").mkdir()
+        self.formula = remote / "Formula/project-workspaces.rb"
+        self.formula.write_text("reviewed")
+        digest = hashlib.sha256(self.formula.read_bytes()).hexdigest()
+        self.script.write_text(
+            re.sub(
+                "^formula_sha=.*$",
+                f"formula_sha={digest}",
+                self.new_script,
+                flags=re.MULTILINE,
+            )
+        )
+        brew = self.uv.with_name("brew")
+        brew.write_text(r"""#!/bin/zsh -f
+set -eu
+prefix=$HOME/brew
+case "$1" in
+ --prefix) echo "$prefix" ;;
+ --repository) echo "$HOME/brew-tap" ;;
+ tap)
+   [[ $2 == cameronehrlich/workspaces && $3 == https://github.com/cameronehrlich/project-workspaces.git ]]
+   cp -R "$HOME/tap" "$HOME/brew-tap" ;;
+ install)
+   [[ $2 == cameronehrlich/workspaces/project-workspaces && -z ${FAIL_INSTALL:-} ]] || exit 1
+   tool=$prefix/opt/project-workspaces
+   mkdir -p "$prefix/bin" "$tool/bin" "$tool/.brew" "$tool/share/project-workspaces"
+   cp /usr/bin/true "$tool/bin/project"
+   ln -s "$tool/bin/project" "$prefix/bin/project"
+   cp "$HOME/brew-tap/Formula/project-workspaces.rb" "$tool/.brew/"
+   cp -R "$HOME/source/skills" "$tool/share/project-workspaces/"
+   ;;
+ *) exit 1 ;;
+esac
+""")
+        brew.chmod(0o700)
+        self.env["PATH"] = f"{prefix}/bin:" + self.env["PATH"]
+        return prefix
+
+    def test_new_install_uses_brew_even_with_uv(self):
+        prefix = self.mock_brew()
+        self.invoke("--check", False)
+        self.assertFalse((self.home / "brew-tap").exists())
+        self.invoke()
+        self.assertTrue((prefix / "bin/project").exists())
+        self.assertFalse(self.receipt.exists())
+        self.assertEqual((self.dest / "SKILL.md").read_text(), "current")
+        self.uv.unlink()
+        self.invoke("--check")
+        self.invoke(FAIL_INSTALL="1")
+        (self.dest / "SKILL.md").write_text("custom")
+        self.invoke(success=False)
+        self.assertEqual((self.dest / "SKILL.md").read_text(), "custom")
+
+    def test_changed_formula_never_installs(self):
+        prefix = self.mock_brew()
+        self.formula.write_text("local edit")
+        self.invoke(success=False)
+        self.assertFalse((prefix / "bin/project").exists())
+        self.assertFalse(self.dest.exists())
+
+    def test_unexpected_tap_remote_stops_before_install(self):
+        prefix = self.mock_brew()
+        tap = self.formula.parents[1]
+        subprocess.run(
+            ["git", "-C", str(tap), "remote", "set-url", "origin", "file:///other"],
+            env=self.env,
+            check=True,
+        )
+        tap.rename(self.home / "brew-tap")
+        self.invoke(success=False)
+        self.assertFalse((prefix / "bin/project").exists())
+        self.assertFalse(self.dest.exists())
+
+    def test_failed_brew_install_retry_and_changed_receipt(self):
+        prefix = self.mock_brew()
+        self.uv.unlink()
+        self.invoke(success=False, FAIL_INSTALL="1")
+        self.assertFalse(self.dest.exists())
+        self.invoke()
+        self.invoke("--check")
+        installed = prefix / "opt/project-workspaces/.brew/project-workspaces.rb"
+        installed.write_text("another formula")
+        self.invoke("--check", False)
+        self.invoke(success=False)
+        self.assertEqual(installed.read_text(), "another formula")
+        self.assertEqual((self.dest / "SKILL.md").read_text(), "current")
+
+    def test_other_command_stops_before_tap(self):
+        self.mock_brew()
+        self.uv.with_name("project").symlink_to("/usr/bin/true")
+        self.invoke(success=False)
+        self.assertFalse((self.home / "brew-tap").exists())
+
+    def test_missing_uv_or_dangling_link_does_not_start_brew(self):
+        self.mock_brew()
+        self.uv.unlink()
+        tools = self.home / ".local/share/uv/tools/project-workspaces"
+        tools.mkdir(parents=True)
+        self.invoke(success=False)
+        tools.rmdir()
+        self.uv.with_name("project").symlink_to(tools / "bin/project")
+        self.invoke(success=False)
+        self.assertFalse((self.home / "brew-tap").exists())
+
+    def test_managed_uv_is_never_migrated(self):
+        self.install_previous()
+        self.mock_brew()
+        self.invoke()
+        self.invoke("--check")
+        self.assertTrue(self.receipt.exists())
+        self.assertFalse((self.home / "brew-tap").exists())
 
     def test_upgrade_and_repeat_without_source(self):
         self.install_previous()
