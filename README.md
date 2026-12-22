@@ -85,7 +85,11 @@ After GitHub SSH access is ready, install the pinned private `project` CLI and i
 ./setup.zsh --check-workspaces
 ```
 
-To include Catchup and Distill, pass the reviewed private skills directory as the last argument to both commands. The installer copies only each skill's `SKILL.md` and `agents/openai.yaml`. Private instructions stay outside dotfiles. Checks work offline. Review differing local copies and move them aside before updating. Open a fresh Codex session to pick up installed skills.
+To include Catchup and Distill, pass the reviewed private skills directory as the last argument to both commands. The installer copies only each skill's `SKILL.md` and `agents/openai.yaml`. Private instructions stay outside dotfiles. Checks work offline. Open a fresh Codex session to pick up installed skills.
+
+The same `--workspaces` command upgrades the workspace CLI and companion from the previous reviewed pin. A matching installation can be checked and reused offline. Unknown revisions, extra skill files, local edits and symlinks require review. If a switch was interrupted, compare the installed skill with any `.workspace-update` directory under the skills folder before resuming. Keep local edits. The other two skills still require a separate review when they differ.
+
+When updating the pin, move the current pin and digest to the previous pair. From the new reviewed revision's `skills/project-workspaces` directory, compute the new digest with `shasum -a 256 SKILL.md agents/openai.yaml | shasum -a 256`. Run `python3 -m unittest discover -s tests` in dotfiles for offline installer checks.
 
 The general bootstrap prints a reminder because a new Mac may still need Git access. These tools never create a workspace, migrate a project or set up cloud storage during installation.
 
