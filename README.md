@@ -85,7 +85,9 @@ For a new Mac, install [Project Workspaces](https://github.com/cameronehrlich/pr
 ./setup.zsh --check-workspaces
 ```
 
-New installs use the custom `cameronehrlich/workspaces` tap in the public Project Workspaces repository. The installer checks the tap origin and formula digest before installation. No GitHub sign-in or separate uv installation is required for this path.
+Project Workspaces 0.3.1 requests partial clones for new checkouts from `project init`, `project add` and `project setup`. Git checks out current files and keeps commit history. Reading older file contents may require a connection. Existing checkouts stay unchanged.
+
+New installs use the custom `cameronehrlich/workspaces` tap in the public Project Workspaces repository. The installer checks the tap origin and formula digest before installation. No GitHub sign-in or separate uv installation is required for this path. To upgrade a Homebrew installation from 0.3.0, first make sure the tap contains the reviewed formula. The targeted installer upgrades only Project Workspaces and stops if the tap differs.
 
 Existing managed uv installations stay with uv. Running `--workspaces` explicitly upgrades a known previous CLI and skill in place using the existing GitHub SSH connection. The installer stops on unknown versions, competing commands, local skill edits, or an interrupted update. A check runs offline without changing the installation.
 

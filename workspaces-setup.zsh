@@ -11,9 +11,12 @@ if (( $# > 2 )) || [[ $mode != --install && $mode != --check ]]; then
 fi
 
 fail() { print -u2 -- "$1"; exit 1; }
-pin=11f63ff4988dc061dd19bf42cfca27e847cad0a9
+pin=7ed1e42fe267ad375062c49ba844e6d961a540e4
+# Version 0.3.0 and 0.3.1 ship the same skill.
+v030_pin=11f63ff4988dc061dd19bf42cfca27e847cad0a9
 companion_sha=1e3bb1f3f1108d2375258625f1d21c7f110ff5adeb434feea4f6651c09c0c2e4
-formula_sha=28888fc561b751e3c5c4037671c72ab44bee034247d725325a297a0f2f83f7ee
+formula_sha=05ca8fc1b2d78b19b7d7f9fee76adfa44e996032606b0751ca26532b75e7885c
+v030_formula_sha=28888fc561b751e3c5c4037671c72ab44bee034247d725325a297a0f2f83f7ee
 tap=cameronehrlich/workspaces
 tap_url=https://github.com/cameronehrlich/project-workspaces.git
 previous_pin=a26bd33340256bc42a374392bda5029280e3f367
@@ -68,13 +71,19 @@ reviewed_formula() {
   local digest
   [[ -f $1 && ! -L $1 ]] || return 1
   digest=$(shasum -a 256 "$1") || return 1
-  [[ ${digest%% *} == $formula_sha ]]
+  [[ ${digest%% *} == ${2:-$formula_sha} ]]
 }
 
 installed_at() {
   if [[ $manager == brew ]]; then
-    [[ $1 == $pin && -x $bin && $bin -ef $tool/bin/project ]] &&
-      reviewed_formula "$tool/.brew/project-workspaces.rb" &&
+    local expected
+    case "$1" in
+      "$pin") expected=$formula_sha ;;
+      "$v030_pin") expected=$v030_formula_sha ;;
+      *) return 1 ;;
+    esac
+    [[ -x $bin && $bin -ef $tool/bin/project ]] &&
+      reviewed_formula "$tool/.brew/project-workspaces.rb" "$expected" &&
       [[ $(skill_digest "$companion") == $companion_sha ]]
     return
   fi
@@ -88,7 +97,7 @@ if (( $+commands[project] )) && [[ ! ${commands[project]} -ef $bin ]]; then
   fail 'Another project command is on PATH.'
 fi
 if [[ -e $bin || -L $bin || -e $tool || -L $tool ]]; then
-  installed_at "$pin" || installed_at "$previous_pin" || installed_at "$legacy_pin" || fail 'Review the existing CLI source or revision.'
+  installed_at "$pin" || installed_at "$v030_pin" || installed_at "$previous_pin" || installed_at "$legacy_pin" || fail 'Review the existing CLI source or revision.'
 fi
 current=missing
 if [[ -e $dest || -L $dest ]]; then
@@ -143,7 +152,11 @@ if [[ $mode == --install ]]; then
         fail 'Review the existing workspace tap remote.'
       reviewed_formula "$tap_dir/Formula/project-workspaces.rb" ||
         fail 'The tap formula differs from the reviewed version. Check the tap and installer revisions.'
-      brew install "$tap/project-workspaces"
+      if installed_at "$v030_pin"; then
+        brew upgrade "$tap/project-workspaces"
+      else
+        brew install "$tap/project-workspaces"
+      fi
     fi
   fi
   installed_at "$pin" || fail 'Check the new CLI before installing skills.'

@@ -158,12 +158,17 @@ case "$1" in
  tap)
    [[ $2 == cameronehrlich/workspaces && $3 == https://github.com/cameronehrlich/project-workspaces.git ]]
    cp -R "$HOME/tap" "$HOME/brew-tap" ;;
- install)
+ install|upgrade)
+   if [[ $1 == upgrade ]]; then
+     [[ -x $prefix/bin/project ]] || exit 1
+   else
+     [[ ! -e $prefix/bin/project ]] || exit 1
+   fi
    [[ $2 == cameronehrlich/workspaces/project-workspaces && -z ${FAIL_INSTALL:-} ]] || exit 1
    tool=$prefix/opt/project-workspaces
    mkdir -p "$prefix/bin" "$tool/bin" "$tool/.brew" "$tool/share/project-workspaces"
    cp /usr/bin/true "$tool/bin/project"
-   ln -s "$tool/bin/project" "$prefix/bin/project"
+   ln -sf "$tool/bin/project" "$prefix/bin/project"
    cp "$HOME/brew-tap/Formula/project-workspaces.rb" "$tool/.brew/"
    cp -R "$HOME/source/skills" "$tool/share/project-workspaces/"
    ;;
@@ -188,6 +193,42 @@ esac
         (self.dest / "SKILL.md").write_text("custom")
         self.invoke(success=False)
         self.assertEqual((self.dest / "SKILL.md").read_text(), "custom")
+
+    def test_reviewed_brew_upgrade_keeps_unchanged_skill(self):
+        prefix = self.mock_brew()
+        self.invoke()
+        previous = b"previous reviewed formula"
+        installed = prefix / "opt/project-workspaces/.brew/project-workspaces.rb"
+        installed.write_bytes(previous)
+        self.script.write_text(
+            re.sub(
+                "^v030_formula_sha=.*$",
+                f"v030_formula_sha={hashlib.sha256(previous).hexdigest()}",
+                self.script.read_text(),
+                flags=re.MULTILINE,
+            )
+        )
+        before = (self.dest / "SKILL.md").stat().st_ino
+        self.invoke("--check", False)
+        self.invoke(success=False, FAIL_INSTALL="1")
+        self.assertEqual(installed.read_bytes(), previous)
+        self.invoke()
+        self.invoke("--check")
+        self.assertEqual(installed.read_bytes(), self.formula.read_bytes())
+        self.assertEqual((self.dest / "SKILL.md").stat().st_ino, before)
+
+    def test_reviewed_uv_upgrade_with_same_skill_needs_no_skill_source(self):
+        self.install_previous()
+        self.invoke()
+        old = re.search(r"^v030_pin=(.+)$", self.new_script, re.MULTILINE)[1]
+        self.receipt.write_text(
+            self.receipt.read_text().replace(self.values["pin"], old)
+        )
+        (self.home / "source").rename(self.home / "offline")
+        self.invoke("--check", False)
+        self.invoke()
+        self.invoke("--check")
+        self.assertIn(self.values["pin"], self.receipt.read_text())
 
     def test_changed_formula_never_installs(self):
         prefix = self.mock_brew()
