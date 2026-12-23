@@ -11,7 +11,8 @@ if (( $# > 2 )) || [[ $mode != --install && $mode != --check ]]; then
 fi
 
 fail() { print -u2 -- "$1"; exit 1; }
-pin=be0207d7d561450c8daba4761c59fb6e14827a87
+pin=e98d7ec78b3b1e48ba61d817ed78a108ac4461c1
+v041_pin=be0207d7d561450c8daba4761c59fb6e14827a87
 v040_pin=88c6f0efe703b0348b58ba016b6a3e187ea2c8d5
 v031_pin=7ed1e42fe267ad375062c49ba844e6d961a540e4
 # Version 0.3.0 and 0.3.1 ship the same skill.
@@ -19,7 +20,8 @@ v030_pin=11f63ff4988dc061dd19bf42cfca27e847cad0a9
 companion_sha=23e053532e07250e8b2189fccc9ce48e24e73463fb7980fbb8eff6b8e4c5cd57
 v040_skill_sha=b655c95a969ef92d8e1d0fc9c1b9688af8def9c03dd408934838dfe82ec0db9e
 v03_skill_sha=1e3bb1f3f1108d2375258625f1d21c7f110ff5adeb434feea4f6651c09c0c2e4
-formula_sha=fbd73ea263dec0871f554637dc1763c93a213aa539261c6fe0bbf70db70a8411
+formula_sha=3b3cc9089b02943a1aa29780d3b09eec28579268f6a89a16b7051676e85d6ce7
+v041_formula_sha=fbd73ea263dec0871f554637dc1763c93a213aa539261c6fe0bbf70db70a8411
 v040_formula_sha=41f9ac38c698b83bc57aed65a5f4144fadf1903ecf96c80fc1c8d083630a7433
 v031_formula_sha=05ca8fc1b2d78b19b7d7f9fee76adfa44e996032606b0751ca26532b75e7885c
 v030_formula_sha=28888fc561b751e3c5c4037671c72ab44bee034247d725325a297a0f2f83f7ee
@@ -85,6 +87,7 @@ installed_at() {
     local expected expected_skill=$v03_skill_sha
     case "$1" in
       "$pin") expected=$formula_sha; expected_skill=$companion_sha ;;
+      "$v041_pin") expected=$v041_formula_sha; expected_skill=$companion_sha ;;
       "$v040_pin") expected=$v040_formula_sha; expected_skill=$v040_skill_sha ;;
       "$v031_pin") expected=$v031_formula_sha ;;
       "$v030_pin") expected=$v030_formula_sha ;;
@@ -105,7 +108,7 @@ if (( $+commands[project] )) && [[ ! ${commands[project]} -ef $bin ]]; then
   fail 'Another project command is on PATH.'
 fi
 if [[ -e $bin || -L $bin || -e $tool || -L $tool ]]; then
-  installed_at "$pin" || installed_at "$v040_pin" || installed_at "$v031_pin" || installed_at "$v030_pin" || installed_at "$previous_pin" || installed_at "$legacy_pin" || fail 'Review the existing CLI source or revision.'
+  installed_at "$pin" || installed_at "$v041_pin" || installed_at "$v040_pin" || installed_at "$v031_pin" || installed_at "$v030_pin" || installed_at "$previous_pin" || installed_at "$legacy_pin" || fail 'Review the existing CLI source or revision.'
 fi
 current=missing
 if [[ -e $dest || -L $dest ]]; then
@@ -160,7 +163,7 @@ if [[ $mode == --install ]]; then
         fail 'Review the existing workspace tap remote.'
       reviewed_formula "$tap_dir/Formula/project-workspaces.rb" ||
         fail 'The tap formula differs from the reviewed version. Check the tap and installer revisions.'
-      if installed_at "$v040_pin" || installed_at "$v031_pin" || installed_at "$v030_pin"; then
+      if installed_at "$v041_pin" || installed_at "$v040_pin" || installed_at "$v031_pin" || installed_at "$v030_pin"; then
         brew upgrade "$tap/project-workspaces"
       else
         brew install "$tap/project-workspaces"

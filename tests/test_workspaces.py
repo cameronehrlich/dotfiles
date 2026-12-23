@@ -194,6 +194,23 @@ esac
         self.invoke(success=False)
         self.assertEqual((self.dest / "SKILL.md").read_text(), "custom")
 
+    def test_reviewed_041_brew_upgrade_keeps_the_same_skill(self):
+        prefix = self.mock_brew()
+        self.invoke()
+        formula = prefix / "opt/project-workspaces/.brew/project-workspaces.rb"
+        formula.write_bytes(b"previous reviewed formula")
+        self.script.write_text(re.sub(
+            "^v041_formula_sha=.*$",
+            "v041_formula_sha=" + hashlib.sha256(formula.read_bytes()).hexdigest(),
+            self.script.read_text(), flags=re.MULTILINE,
+        ))
+        original = (self.dest / "SKILL.md").stat().st_ino
+        self.invoke("--check", False)
+        self.invoke()
+        self.invoke("--check")
+        self.assertEqual(formula.read_bytes(), self.formula.read_bytes())
+        self.assertEqual((self.dest / "SKILL.md").stat().st_ino, original)
+
     def test_reviewed_brew_upgrade_updates_previous_skill(self):
         self._test_reviewed_brew_upgrade_updates_previous_skill_from("v030", "v03_skill_sha")
 
@@ -252,9 +269,15 @@ esac
         self.assertEqual((self.dest / "SKILL.md").read_text(), "current")
 
     def test_reviewed_uv_upgrade_with_same_skill_needs_no_skill_source(self):
+        self._upgrade_same_skill("v030")
+
+    def test_reviewed_041_uv_upgrade_keeps_the_same_skill(self):
+        self._upgrade_same_skill("v041")
+
+    def _upgrade_same_skill(self, version):
         self.install_previous()
         self.invoke()
-        old = re.search(r"^v030_pin=(.+)$", self.new_script, re.MULTILINE)[1]
+        old = re.search(rf"^{version}_pin=(.+)$", self.new_script, re.MULTILINE)[1]
         self.receipt.write_text(
             self.receipt.read_text().replace(self.values["pin"], old)
         )
