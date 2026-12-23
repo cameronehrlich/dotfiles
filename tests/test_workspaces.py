@@ -195,6 +195,12 @@ esac
         self.assertEqual((self.dest / "SKILL.md").read_text(), "custom")
 
     def test_reviewed_brew_upgrade_updates_previous_skill(self):
+        self._test_reviewed_brew_upgrade_updates_previous_skill_from("v030", "v03_skill_sha")
+
+    def test_reviewed_brew_upgrade_updates_previous_skill_040(self):
+        self._test_reviewed_brew_upgrade_updates_previous_skill_from("v040", "v040_skill_sha")
+
+    def _test_reviewed_brew_upgrade_updates_previous_skill_from(self, version, skill_key):
         prefix = self.mock_brew()
         self.invoke()
         previous = b"previous reviewed formula"
@@ -202,8 +208,8 @@ esac
         installed.write_bytes(previous)
         self.script.write_text(
             re.sub(
-                "^v030_formula_sha=.*$",
-                f"v030_formula_sha={hashlib.sha256(previous).hexdigest()}",
+                f"^{version}_formula_sha=.*$",
+                f"{version}_formula_sha={hashlib.sha256(previous).hexdigest()}",
                 self.script.read_text(),
                 flags=re.MULTILINE,
             )
@@ -213,7 +219,7 @@ esac
             for name in ("SKILL.md", "agents/openai.yaml"):
                 (folder / name).write_text("previous")
         self.script.write_text(re.sub(
-            "^v03_skill_sha=.*$", "v03_skill_sha=" + self.values["previous_sha"],
+            f"^{skill_key}=.*$", f"{skill_key}=" + self.values["previous_sha"],
             self.script.read_text(), flags=re.MULTILINE,
         ))
         self.invoke("--check", False)
@@ -226,11 +232,17 @@ esac
         self.assertEqual((old_skill / "SKILL.md").read_text(), "current")
 
     def test_reviewed_031_uv_upgrade_replaces_the_old_skill(self):
+        self._test_reviewed_031_uv_upgrade_replaces_the_old_skill_from("v031", "v03_skill_sha")
+
+    def test_reviewed_040_uv_upgrade_replaces_the_old_skill(self):
+        self._test_reviewed_031_uv_upgrade_replaces_the_old_skill_from("v040", "v040_skill_sha")
+
+    def _test_reviewed_031_uv_upgrade_replaces_the_old_skill_from(self, version, skill_key):
         self.install_previous()
-        pin = re.search(r"^v031_pin=(.+)$", self.new_script, re.MULTILINE)[1]
+        pin = re.search(rf"^{version}_pin=(.+)$", self.new_script, re.MULTILINE)[1]
         self.receipt.write_text(self.receipt.read_text().replace(self.values["previous_pin"], pin))
         self.script.write_text(re.sub(
-            "^v03_skill_sha=.*$", "v03_skill_sha=" + self.values["previous_sha"],
+            f"^{skill_key}=.*$", f"{skill_key}=" + self.values["previous_sha"],
             self.new_script.replace("previous_sha=" + self.values["previous_sha"], "previous_sha=other"),
             flags=re.MULTILINE,
         ))
