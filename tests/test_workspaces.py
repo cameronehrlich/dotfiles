@@ -194,7 +194,7 @@ esac
         self.invoke(success=False)
         self.assertEqual((self.dest / "SKILL.md").read_text(), "custom")
 
-    def test_reviewed_brew_upgrade_keeps_unchanged_skill(self):
+    def test_reviewed_brew_upgrade_updates_previous_skill(self):
         prefix = self.mock_brew()
         self.invoke()
         previous = b"previous reviewed formula"
@@ -208,14 +208,36 @@ esac
                 flags=re.MULTILINE,
             )
         )
-        before = (self.dest / "SKILL.md").stat().st_ino
+        old_skill = prefix / "opt/project-workspaces/share/project-workspaces/skills/project-workspaces"
+        for folder in (old_skill, self.dest):
+            for name in ("SKILL.md", "agents/openai.yaml"):
+                (folder / name).write_text("previous")
+        self.script.write_text(re.sub(
+            "^v03_skill_sha=.*$", "v03_skill_sha=" + self.values["previous_sha"],
+            self.script.read_text(), flags=re.MULTILINE,
+        ))
         self.invoke("--check", False)
         self.invoke(success=False, FAIL_INSTALL="1")
         self.assertEqual(installed.read_bytes(), previous)
         self.invoke()
         self.invoke("--check")
         self.assertEqual(installed.read_bytes(), self.formula.read_bytes())
-        self.assertEqual((self.dest / "SKILL.md").stat().st_ino, before)
+        self.assertEqual((self.dest / "SKILL.md").read_text(), "current")
+        self.assertEqual((old_skill / "SKILL.md").read_text(), "current")
+
+    def test_reviewed_031_uv_upgrade_replaces_the_old_skill(self):
+        self.install_previous()
+        pin = re.search(r"^v031_pin=(.+)$", self.new_script, re.MULTILINE)[1]
+        self.receipt.write_text(self.receipt.read_text().replace(self.values["previous_pin"], pin))
+        self.script.write_text(re.sub(
+            "^v03_skill_sha=.*$", "v03_skill_sha=" + self.values["previous_sha"],
+            self.new_script.replace("previous_sha=" + self.values["previous_sha"], "previous_sha=other"),
+            flags=re.MULTILINE,
+        ))
+        self.invoke("--check", False)
+        self.invoke()
+        self.invoke("--check")
+        self.assertEqual((self.dest / "SKILL.md").read_text(), "current")
 
     def test_reviewed_uv_upgrade_with_same_skill_needs_no_skill_source(self):
         self.install_previous()
