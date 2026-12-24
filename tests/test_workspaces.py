@@ -194,22 +194,11 @@ esac
         self.invoke(success=False)
         self.assertEqual((self.dest / "SKILL.md").read_text(), "custom")
 
-    def test_reviewed_041_brew_upgrade_keeps_the_same_skill(self):
-        prefix = self.mock_brew()
-        self.invoke()
-        formula = prefix / "opt/project-workspaces/.brew/project-workspaces.rb"
-        formula.write_bytes(b"previous reviewed formula")
-        self.script.write_text(re.sub(
-            "^v041_formula_sha=.*$",
-            "v041_formula_sha=" + hashlib.sha256(formula.read_bytes()).hexdigest(),
-            self.script.read_text(), flags=re.MULTILINE,
-        ))
-        original = (self.dest / "SKILL.md").stat().st_ino
-        self.invoke("--check", False)
-        self.invoke()
-        self.invoke("--check")
-        self.assertEqual(formula.read_bytes(), self.formula.read_bytes())
-        self.assertEqual((self.dest / "SKILL.md").stat().st_ino, original)
+    def test_reviewed_041_brew_upgrade_updates_the_skill(self):
+        self._test_reviewed_brew_upgrade_updates_previous_skill_from("v041", "v041_skill_sha")
+
+    def test_reviewed_042_brew_upgrade_updates_the_skill(self):
+        self._test_reviewed_brew_upgrade_updates_previous_skill_from("v042", "v041_skill_sha")
 
     def test_reviewed_brew_upgrade_updates_previous_skill(self):
         self._test_reviewed_brew_upgrade_updates_previous_skill_from("v030", "v03_skill_sha")
@@ -271,7 +260,13 @@ esac
     def test_reviewed_uv_upgrade_with_same_skill_needs_no_skill_source(self):
         self._upgrade_same_skill("v030")
 
-    def test_reviewed_041_uv_upgrade_keeps_the_same_skill(self):
+    def test_reviewed_041_uv_upgrade_updates_the_skill(self):
+        self._test_reviewed_031_uv_upgrade_replaces_the_old_skill_from("v041", "v041_skill_sha")
+
+    def test_reviewed_042_uv_upgrade_updates_the_skill(self):
+        self._test_reviewed_031_uv_upgrade_replaces_the_old_skill_from("v042", "v041_skill_sha")
+
+    def test_retry_041_uv_upgrade_with_current_skill(self):
         self._upgrade_same_skill("v041")
 
     def _upgrade_same_skill(self, version):
