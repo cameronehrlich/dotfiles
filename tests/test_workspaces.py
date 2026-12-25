@@ -197,6 +197,9 @@ esac
     def test_reviewed_041_brew_upgrade_updates_the_skill(self):
         self._test_reviewed_brew_upgrade_updates_previous_skill_from("v041", "v041_skill_sha")
 
+    def test_reviewed_050_brew_upgrade_updates_the_skill(self):
+        self._test_reviewed_brew_upgrade_updates_previous_skill_from("v050", "v050_skill_sha")
+
     def test_reviewed_042_brew_upgrade_updates_the_skill(self):
         self._test_reviewed_brew_upgrade_updates_previous_skill_from("v042", "v041_skill_sha")
 
@@ -262,6 +265,9 @@ esac
 
     def test_reviewed_041_uv_upgrade_updates_the_skill(self):
         self._test_reviewed_031_uv_upgrade_replaces_the_old_skill_from("v041", "v041_skill_sha")
+
+    def test_reviewed_050_uv_upgrade_updates_the_skill(self):
+        self._test_reviewed_031_uv_upgrade_replaces_the_old_skill_from("v050", "v050_skill_sha")
 
     def test_reviewed_042_uv_upgrade_updates_the_skill(self):
         self._test_reviewed_031_uv_upgrade_replaces_the_old_skill_from("v042", "v041_skill_sha")

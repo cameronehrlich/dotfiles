@@ -85,13 +85,15 @@ For a new Mac, install [Project Workspaces](https://github.com/cameronehrlich/pr
 ./setup.zsh --check-workspaces
 ```
 
-Project Workspaces 0.5.0 adds `project recovery --all`. Run this read-only check on each Mac to review GitHub branches, local work, iCloud uploads and possible misplaced credentials. Add `--offline` to skip GitHub. Inspect warnings even on a successful exit. See the [recovery guide](https://github.com/cameronehrlich/project-workspaces/blob/main/GUIDE.md#recover-on-a-replacement-mac).
+Project Workspaces 0.5.1 includes the [migration checklist](https://github.com/cameronehrlich/project-workspaces/blob/main/SPEC.md#migration-checklist) offline in `project spec` and updates the companion skill. It keeps the version 1 manifest.
+
+Version 0.5.0 added `project recovery --all`. Run this read-only check on each Mac to review GitHub branches, local work, iCloud uploads and possible misplaced credentials. Add `--offline` to skip GitHub. Inspect warnings even on a successful exit. See the [recovery guide](https://github.com/cameronehrlich/project-workspaces/blob/main/GUIDE.md#recover-on-a-replacement-mac).
 
 The CLI measures protected files and supports optional storage rules in version 1 manifests. Upgrade every Mac before adding rules. Fully uploaded downloads can qualify immediately. The seven-day hold applies to local output Trash. Use `project storage --all` to inspect local usage. Cleanup requires a separately reviewed plan. Apply shows progress by group. Use `--json --progress` to separate the final JSON on stdout from progress on stderr. Removing iCloud downloads requires the system Swift toolchain. See the [storage guide](https://github.com/cameronehrlich/project-workspaces/blob/main/SPEC.md#9-manual-local-storage).
 
 Project Workspaces requests partial clones for new checkouts from `project init`, `project add` and `project setup`. Git checks out current files and keeps commit history. Reading older file contents may require a connection. Existing checkouts stay unchanged.
 
-New installs use the custom `cameronehrlich/workspaces` tap in the public Project Workspaces repository. The installer checks the tap origin and formula digest before installation. No GitHub sign-in or separate uv installation is required for this path. To upgrade a Homebrew installation from 0.3.0 through 0.4.2, first make sure the tap contains the reviewed formula. The targeted installer upgrades only Project Workspaces and stops if the tap differs.
+New installs use the custom `cameronehrlich/workspaces` tap in the public Project Workspaces repository. The installer checks the tap origin and formula digest before installation. No GitHub sign-in or separate uv installation is required for this path. To upgrade a Homebrew installation from 0.3.0 through 0.5.0, first make sure the tap contains the reviewed formula. The targeted installer upgrades only Project Workspaces and stops if the tap differs.
 
 Existing managed uv installations stay with uv. Running `--workspaces` explicitly upgrades a known previous CLI and skill in place using the existing GitHub SSH connection. The installer stops on unknown versions, competing commands, local skill edits, or an interrupted update. A check runs offline without changing the installation.
 
