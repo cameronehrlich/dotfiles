@@ -85,9 +85,9 @@ For a new Mac, install [Project Workspaces](https://github.com/cameronehrlich/pr
 ./setup.zsh --check-workspaces
 ```
 
-Project Workspaces 0.6.0 supports GitHub `owner/repo` and GitLab.com `gitlab.com/group/subgroup/repo` in the same version 1 manifest. Update both Macs before adding GitLab repositories. Use existing Git access for each host. The installer does not configure GitLab credentials.
+Project Workspaces 0.6.1 supports GitHub `owner/repo` and GitLab.com `gitlab.com/group/subgroup/repo` in the same version 1 manifest. Update both Macs before adding GitLab repositories. Use existing Git access for each host. The installer does not configure GitLab credentials.
 
-The CLI includes the [migration checklist](https://github.com/cameronehrlich/project-workspaces/blob/main/SPEC.md#migration-checklist) offline in `project spec` and in the companion skill.
+The CLI includes the [migration checklist](https://github.com/cameronehrlich/project-workspaces/blob/main/SPEC.md#migration-checklist) offline in `project spec` and in the companion skill. The 0.6.1 checklist covers retiring temporary checkout links on each Mac and retesting the affected commands.
 
 Version 0.5.0 added `project recovery --all`. Run this read-only check on each Mac to review remote branches, local work, iCloud uploads and possible misplaced credentials. Add `--offline` to skip remote access. Inspect warnings even on a successful exit. See the [recovery guide](https://github.com/cameronehrlich/project-workspaces/blob/main/GUIDE.md#recover-on-a-replacement-mac).
 
