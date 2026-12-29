@@ -77,6 +77,7 @@ if [[ "$mode" == --install ]]; then
 fi
 
 /bin/zsh -f ./cloudflare-setup.zsh "$mode"
+/bin/zsh -f ./graphify-setup.zsh "$mode"
 /bin/zsh -f ./macos.zsh "$mode"
 brew bundle check --no-upgrade --file=Brewfile
 [[ -x "$antigravity" ]] || { print -u2 'Check Antigravity in /Applications.'; exit 1; }
@@ -89,7 +90,7 @@ brew bundle check --no-upgrade --file=Brewfile
 
 /bin/zsh -lic '
   (( $+functions[omz] && $+commands[gh] && $+commands[code] &&
-     $+commands[uv] && $+commands[gog] && $+commands[rg] &&
+     $+commands[uv] && $+commands[graphify] && $+commands[gog] && $+commands[rg] &&
      $+commands[gcloud] && $+commands[firebase] && $+commands[cf] &&
      $+functions[_zsh_autosuggest_start] && $+functions[fzf-history-widget] &&
      $+functions[z] && $+functions[_zsh_highlight] )) &&
