@@ -14,6 +14,7 @@ brew "node"
 cask "gcloud-cli"
 brew "firebase-cli"
 brew "gogcli"
+brew "asc"
 
 # Desktop apps (stable releases)
 cask "chatgpt"
