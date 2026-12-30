@@ -78,6 +78,7 @@ fi
 
 /bin/zsh -f ./cloudflare-setup.zsh "$mode"
 /bin/zsh -f ./graphify-setup.zsh "$mode"
+/bin/zsh -f ./karabiner-setup.zsh "$mode"
 /bin/zsh -f ./macos.zsh "$mode"
 brew bundle check --no-upgrade --file=Brewfile
 [[ -x "$antigravity" ]] || { print -u2 'Check Antigravity in /Applications.'; exit 1; }
