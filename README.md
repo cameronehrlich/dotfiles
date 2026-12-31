@@ -54,6 +54,12 @@ From this directory, run `/bin/zsh -f ./macos.zsh --check` to see differences or
 
 The check reads saved preferences. Relaunch affected apps or sign out and back in when convenient if a device or app still uses an earlier value. Existing per-folder Finder views, tracking speed and gestures stay intact. To roll back, restore prior values in System Settings and Finder. For a previously unset keyboard preference, remove just its override with `defaults delete -g KeyRepeat`, `defaults delete -g InitialKeyRepeat` or `defaults delete -g ApplePressAndHoldEnabled`. A later `--install` reapplies the shared choices.
 
+### Mac Studio firewall (read-only check)
+
+An unanswered firewall prompt can prevent unattended SSH and Screen Sharing connections. On the Mac Studio, open **System Settings → Network → Firewall**. Keep the firewall on. Under **Options**, turn off **Block all incoming connections**, enable automatic access for built-in software and leave automatic access for downloaded signed software off.
+
+`./setup.zsh --check` (or `/bin/zsh -f ./macos.zsh --check`) verifies these settings only when macOS identifies the hardware as a Mac Studio. Other Macs skip the firewall check. The installer never changes firewall settings or app exceptions.
+
 ## API keys on a new Mac
 
 Enable Passwords & Keychain sync in iCloud for the same Apple Account on each Mac. The setup script installs [icloud-keychain v2.0.0](https://github.com/piotrrojek/icloud-keychain/releases/tag/v2.0.0) in `~/.local/lib` and links it into `~/.local/bin`. It checks the pinned package digest, signing identity and Gatekeeper assessment. To install just this component, run `./keychain-setup.zsh --install`.

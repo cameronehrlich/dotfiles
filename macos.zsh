@@ -53,4 +53,26 @@ preference com.apple.dock tilesize int 28
 if /usr/bin/pmset -g batt | /usr/bin/grep -q 'InternalBattery'; then
   preference com.apple.controlcenter BatteryShowPercentage bool 1 host
 fi
+
+# Unattended remote access: check the Studio, never configure the firewall.
+if [[ $mode == --check ]]; then
+  model=$(/usr/sbin/system_profiler SPHardwareDataType -json |
+    /usr/bin/plutil -extract SPHardwareDataType.0.machine_name raw -o - -) || model=''
+  if [[ $model == 'Mac Studio' ]]; then
+    fw=/usr/libexec/ApplicationFirewall/socketfilterfw
+    if state=$(LC_ALL=C "$fw" --getglobalstate) &&
+       block=$(LC_ALL=C "$fw" --getblockall) &&
+       signed=$(LC_ALL=C "$fw" --getallowsigned) &&
+       [[ $state == 'Firewall is enabled.'* && $block == *'set to disabled.' &&
+          $signed == *'built-in signed software ENABLED.'* &&
+          $signed == *'downloaded signed software DISABLED.'* ]]; then
+      print 'Mac Studio firewall verified.'
+    else
+      print -u2 'Check System Settings → Network → Firewall: enable it, turn off Block all, and automatically allow built-in software only.'
+      failures=1
+    fi
+  elif [[ -z $model ]]; then
+    print -u2 'Could not identify Mac model; skipped Studio firewall check.'
+  fi
+fi
 exit "$failures"
