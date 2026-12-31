@@ -11,7 +11,8 @@ if (( $# > 2 )) || [[ $mode != --install && $mode != --check ]]; then
 fi
 
 fail() { print -u2 -- "$1"; exit 1; }
-pin=2345a5f63650ade98e6bf2622bbb654eb1edb970
+pin=36430e8c2ba28d51c5778f28604fb5b96322f727
+v061_pin=2345a5f63650ade98e6bf2622bbb654eb1edb970
 v060_pin=c95442011f4efb58675242408e7cedac04334fed
 v051_pin=4c9b543ad3e4e147627166f618c002ffc3971f27
 v050_pin=665def4b551e277d3a38346a71244c2a5b6ba6fd
@@ -21,7 +22,8 @@ v040_pin=88c6f0efe703b0348b58ba016b6a3e187ea2c8d5
 v031_pin=7ed1e42fe267ad375062c49ba844e6d961a540e4
 # Version 0.3.0 and 0.3.1 ship the same skill.
 v030_pin=11f63ff4988dc061dd19bf42cfca27e847cad0a9
-companion_sha=5a17a04bb221df07326b84b73caf1140dbfb84d1377e1779d6e2b3ad3189c805
+companion_sha=2c095580a89df5b36855beff46565634c1078dfe4a3170348e1a2e565fabfe70
+v061_skill_sha=5a17a04bb221df07326b84b73caf1140dbfb84d1377e1779d6e2b3ad3189c805
 v060_skill_sha=b9b009fa500ba59f355469030dd2dc1c838f8f16089ec38b2b82b5eb781b6b64
 v051_skill_sha=d59e6162b591b25c077c069c5634d066359f1b2a0e9349c0942f7f2f9b7436a6
 v050_skill_sha=b0d092ccd2381feb48cf35fb3b281ab96ca94ba79381f7e80edf4ee88433ed14
@@ -29,7 +31,8 @@ v050_skill_sha=b0d092ccd2381feb48cf35fb3b281ab96ca94ba79381f7e80edf4ee88433ed14
 v041_skill_sha=23e053532e07250e8b2189fccc9ce48e24e73463fb7980fbb8eff6b8e4c5cd57
 v040_skill_sha=b655c95a969ef92d8e1d0fc9c1b9688af8def9c03dd408934838dfe82ec0db9e
 v03_skill_sha=1e3bb1f3f1108d2375258625f1d21c7f110ff5adeb434feea4f6651c09c0c2e4
-formula_sha=d095f0aa0cda63053d2dcc0352cf8d968a218ae46587696ea9e787ef49a9002c
+formula_sha=a7b22e36f84dad076173e08bc95ce90332c566e96db36cc5b882e1e0a49dc59d
+v061_formula_sha=d095f0aa0cda63053d2dcc0352cf8d968a218ae46587696ea9e787ef49a9002c
 v060_formula_sha=e85a85ab13765faadecef2aeede2a8175fbbf14b9aacecf8d30465fdb9d5d86c
 v051_formula_sha=150785b5234a4f3ed3e955df021fb96f06374caab4a5b0bcbdeaa0e0d18a8e6c
 v050_formula_sha=6322bcd6559a1e5e7802211e3a05612384dcd768f34c99d2c7cfcde05cc98cc7
@@ -100,6 +103,7 @@ installed_at() {
     local expected expected_skill=$v03_skill_sha
     case "$1" in
       "$pin") expected=$formula_sha; expected_skill=$companion_sha ;;
+      "$v061_pin") expected=$v061_formula_sha; expected_skill=$v061_skill_sha ;;
       "$v060_pin") expected=$v060_formula_sha; expected_skill=$v060_skill_sha ;;
       "$v051_pin") expected=$v051_formula_sha; expected_skill=$v051_skill_sha ;;
       "$v050_pin") expected=$v050_formula_sha; expected_skill=$v050_skill_sha ;;
@@ -125,12 +129,12 @@ if (( $+commands[project] )) && [[ ! ${commands[project]} -ef $bin ]]; then
   fail 'Another project command is on PATH.'
 fi
 if [[ -e $bin || -L $bin || -e $tool || -L $tool ]]; then
-  installed_at "$pin" || installed_at "$v060_pin" || installed_at "$v051_pin" || installed_at "$v050_pin" || installed_at "$v042_pin" || installed_at "$v041_pin" || installed_at "$v040_pin" || installed_at "$v031_pin" || installed_at "$v030_pin" || installed_at "$previous_pin" || installed_at "$legacy_pin" || fail 'Review the existing CLI source or revision.'
+  installed_at "$pin" || installed_at "$v061_pin" || installed_at "$v060_pin" || installed_at "$v051_pin" || installed_at "$v050_pin" || installed_at "$v042_pin" || installed_at "$v041_pin" || installed_at "$v040_pin" || installed_at "$v031_pin" || installed_at "$v030_pin" || installed_at "$previous_pin" || installed_at "$legacy_pin" || fail 'Review the existing CLI source or revision.'
 fi
 current=missing
 if [[ -e $dest || -L $dest ]]; then
   current=$(skill_digest "$dest") || fail 'Review the local workspace skill structure.'
-  [[ $current == $companion_sha || $current == $v060_skill_sha || $current == $v051_skill_sha || $current == $v050_skill_sha || $current == $v041_skill_sha || $current == $v040_skill_sha || $current == $v03_skill_sha ||
+  [[ $current == $companion_sha || $current == $v061_skill_sha || $current == $v060_skill_sha || $current == $v051_skill_sha || $current == $v050_skill_sha || $current == $v041_skill_sha || $current == $v040_skill_sha || $current == $v03_skill_sha ||
      $current == $previous_sha || $current == $legacy_sha ]] ||
     fail 'Review local changes in project-workspaces before upgrading.'
 fi
@@ -180,7 +184,7 @@ if [[ $mode == --install ]]; then
         fail 'Review the existing workspace tap remote.'
       reviewed_formula "$tap_dir/Formula/project-workspaces.rb" ||
         fail 'The tap formula differs from the reviewed version. Check the tap and installer revisions.'
-      if installed_at "$v060_pin" || installed_at "$v051_pin" || installed_at "$v050_pin" || installed_at "$v042_pin" || installed_at "$v041_pin" || installed_at "$v040_pin" || installed_at "$v031_pin" || installed_at "$v030_pin"; then
+      if installed_at "$v061_pin" || installed_at "$v060_pin" || installed_at "$v051_pin" || installed_at "$v050_pin" || installed_at "$v042_pin" || installed_at "$v041_pin" || installed_at "$v040_pin" || installed_at "$v031_pin" || installed_at "$v030_pin"; then
         brew upgrade "$tap/project-workspaces"
       else
         brew install "$tap/project-workspaces"
